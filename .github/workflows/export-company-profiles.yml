@@ -4,6 +4,9 @@ name: Export Company Profiles
 on:
   workflow_dispatch: {}
 
+permissions:
+  contents: write
+
 jobs:
   export:
     runs-on: ubuntu-latest
@@ -19,8 +22,14 @@ jobs:
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
         run: node tools/export_profiles.js
-      - uses: actions/upload-artifact@v4
-        with:
-          name: profiles-export
-          path: profiles_export.json
-          retention-days: 7
+      # เก็บไฟล์ไว้ใน branch แยกชื่อ profiles-export (ไม่แตะ main จึงไม่ทำให้เว็บ deploy ใหม่)
+      - name: Save to profiles-export branch
+        run: |
+          mkdir -p /tmp/out && cp profiles_export.json /tmp/out/
+          cd /tmp/out
+          git init -q -b profiles-export
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add profiles_export.json
+          git commit -qm "export company profiles"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" profiles-export
