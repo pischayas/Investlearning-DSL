@@ -4,6 +4,7 @@
 
 const express = require("express");
 const path = require("path");
+const fs = require("fs");
 const db = require("./db");
 const { hashPassword, verifyPassword, generateTempPassword, generateToken } = require("./auth");
 const stats = require("./stats");
@@ -101,6 +102,24 @@ app.post("/api/logout", auth, wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// ==================== ข้อมูลบริษัทภาษาไทย ====================
+// company_profiles_th.json = คำอธิบายธุรกิจภาษาไทย (เขียนเรียบเรียงเอง ไม่ได้แปลคำต่อคำจากแหล่งอื่น)
+// แก้ไข/เพิ่มบริษัทได้ที่ไฟล์นี้ แล้วอัปโหลดขึ้น GitHub — Render จะ deploy ใหม่และโหลดไฟล์ให้เอง
+let PROFILES_TH = {};
+try {
+  const raw = JSON.parse(fs.readFileSync(path.join(__dirname, "company_profiles_th.json"), "utf-8"));
+  delete raw._meta;
+  PROFILES_TH = raw;
+  console.log(`โหลดข้อมูลบริษัทภาษาไทย ${Object.keys(PROFILES_TH).length} บริษัท`);
+} catch (e) {
+  console.log("ไม่พบ company_profiles_th.json (จะแสดงคำอธิบายภาษาอังกฤษแทน)");
+}
+
+function safeJson(text) {
+  if (!text) return null;
+  try { return JSON.parse(text); } catch (e) { return null; }
+}
+
 // ==================== STOCKS (ทุกคนดูได้ ไม่ต้อง login) ====================
 
 app.get("/api/stocks", wrap(async (req, res) => {
@@ -114,6 +133,7 @@ app.get("/api/stocks", wrap(async (req, res) => {
     pbRatio: r.pb_ratio,
     dividendYield: r.dividend_yield,
     marketCap: r.market_cap,
+    nameTh: PROFILES_TH[r.ticker] ? PROFILES_TH[r.ticker].name_th : null,
     history: JSON.parse(r.history_json || "{}")
   })));
 }));
@@ -139,6 +159,10 @@ app.get("/api/stocks/:ticker", wrap(async (req, res) => {
     buyPrice: Math.round(r.price * (1 + SPREAD_RATE / 2) * 100) / 100,
     sellPrice: Math.round(r.price * (1 - SPREAD_RATE / 2) * 100) / 100,
     history: JSON.parse(r.history_json || "{}"),
+    prevClose: r.prev_close,
+    chart: safeJson(r.chart_json),
+    profile: Object.assign({}, safeJson(r.profile_json) || {}, { th: PROFILES_TH[r.ticker] || null }),
+    financials: safeJson(r.financials_json),
     dividendHistory: dividends.map(d => ({ date: d.pay_date, amountPerShare: d.amount_per_share }))
   });
 }));

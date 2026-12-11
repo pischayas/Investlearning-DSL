@@ -131,7 +131,12 @@ async function init() {
     "ALTER TABLE stocks ADD COLUMN market_cap REAL",
     "ALTER TABLE stocks ADD COLUMN status TEXT NOT NULL DEFAULT 'active'",
     "ALTER TABLE stocks ADD COLUMN missed_count INTEGER NOT NULL DEFAULT 0",
-    "ALTER TABLE transactions ADD COLUMN realized_pl REAL"
+    "ALTER TABLE transactions ADD COLUMN realized_pl REAL",
+    // กราฟละเอียด + ข้อมูลบริษัท + งบการเงิน (เพิ่มรอบพัฒนากราฟ/ข้อมูลบริษัท)
+    "ALTER TABLE stocks ADD COLUMN chart_json TEXT",
+    "ALTER TABLE stocks ADD COLUMN prev_close REAL",
+    "ALTER TABLE stocks ADD COLUMN profile_json TEXT",
+    "ALTER TABLE stocks ADD COLUMN financials_json TEXT"
   ];
   for (const sql of migrations) {
     try {

@@ -75,8 +75,54 @@
   .range-pills button { flex: 1; font-size: 11.5px; padding: 6px 0; border-radius: 8px; border: 0.5px solid var(--border); background: transparent; color: var(--text-secondary); font-family: inherit; cursor: pointer; }
   .range-pills button.active { background: var(--accent); color: #06261c; border-color: var(--accent); font-weight: 600; }
   .range-pills button:hover { border-color: var(--accent); }
-  .chart-wrap { height: 140px; border: 0.5px solid var(--border); border-radius: 10px; padding: 8px; margin-bottom: 14px; }
-  .chart-wrap svg { width: 100%; height: 100%; }
+  .range-pills.scroll { overflow-x: auto; scrollbar-width: none; margin: 10px -2px 8px; padding: 0 2px; }
+  .range-pills.scroll::-webkit-scrollbar { display: none; }
+  .range-pills.scroll button { flex: 0 0 auto; padding: 6px 11px; }
+  .range-pills button:disabled { opacity: .35; cursor: default; }
+  .quote-chg { font-size: 12px; text-align: right; margin-top: 2px; }
+  .quote-chg .lbl { color: var(--text-muted); font-size: 10.5px; display: block; }
+  .chart-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .seg { display: inline-flex; border: 0.5px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button { background: transparent; border: none; color: var(--text-secondary); font-size: 11.5px; padding: 5px 10px; font-family: inherit; cursor: pointer; }
+  .seg button.active { background: var(--card-alt); color: var(--text-primary); font-weight: 600; }
+  .ma-toggle { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-secondary); margin: 0; cursor: pointer; }
+  .ma-toggle input { accent-color: var(--accent); margin: 0; }
+  .chart-info { font-size: 11px; color: var(--text-secondary); min-height: 30px; line-height: 1.45; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .chart-info b { color: var(--text-primary); font-weight: 600; }
+  .chart-info .ma20 { color: var(--amber); } .chart-info .ma50 { color: #a78bfa; }
+  .chart-box { position: relative; border: 0.5px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; background: var(--bg); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .chart-box svg { display: block; width: 100%; }
+  .chart-box svg * { transition: none !important; }
+  .chart-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--text-muted); text-align: center; padding: 0 20px; }
+  .range-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+  .range-stats div { background: var(--bg); border-radius: 8px; padding: 7px 8px; }
+  .range-stats .l { font-size: 10px; color: var(--text-muted); }
+  .range-stats .v { font-size: 12.5px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  .subtabs { display: flex; gap: 4px; background: var(--bg); padding: 3px; border-radius: 10px; margin: 4px 0 12px; }
+  .subtabs button { flex: 1; border: none; background: transparent; color: var(--text-secondary); font-size: 12.5px; padding: 8px 0; border-radius: 8px; cursor: pointer; font-family: inherit; }
+  .subtabs button.active { background: var(--card-alt); color: var(--text-primary); font-weight: 600; }
+  .co-name { font-size: 13.5px; font-weight: 600; margin-bottom: 8px; line-height: 1.5; }
+  .co-summary { font-size: 13px; line-height: 1.75; color: var(--text-primary); margin: 0 0 12px; }
+  .co-summary.en { color: var(--text-secondary); font-size: 12.5px; }
+  .co-note { font-size: 11px; color: var(--amber); background: var(--amber-bg); border-radius: 8px; padding: 7px 10px; margin-bottom: 10px; line-height: 1.5; }
+  .co-watch { background: var(--accent-bg); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.6; margin-bottom: 12px; }
+  .co-watch .h { font-size: 11px; font-weight: 600; color: var(--accent-text); margin-bottom: 2px; }
+  .co-src { font-size: 10.5px; color: var(--text-muted); margin-top: 10px; line-height: 1.5; }
+  .co-link { color: var(--accent-text); text-decoration: none; word-break: break-all; }
+  .fin-wrap { overflow-x: auto; margin: 0 -2px 10px; }
+  table.fin { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  table.fin th, table.fin td { padding: 7px 6px; border-bottom: 0.5px solid var(--border); text-align: right; white-space: nowrap; }
+  table.fin th:first-child, table.fin td:first-child { text-align: left; position: sticky; left: 0; background: var(--card); color: var(--text-secondary); font-weight: 400; }
+  table.fin thead th { color: var(--text-muted); font-weight: 600; font-size: 11px; }
+  table.fin tr.grp td { color: var(--text-muted); font-size: 10.5px; font-weight: 600; padding-top: 12px; }
+  .fin-chart { margin-bottom: 12px; }
+  .fin-legend { display: flex; gap: 14px; font-size: 11px; color: var(--text-secondary); margin: 4px 0 6px; }
+  .fin-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  details.glossary { background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.65; margin-bottom: 12px; }
+  details.glossary summary { cursor: pointer; font-weight: 600; color: var(--text-secondary); }
+  details.glossary p { margin: 8px 0 0; color: var(--text-secondary); }
+  details.glossary b { color: var(--text-primary); }
 
   .tabgroup { display: flex; gap: 8px; margin-bottom: 12px; }
   .tabgroup button { flex: 1; padding: 9px 0; border-radius: 8px; border: 0.5px solid var(--border); background: transparent; font-size: 13px; font-family: inherit; cursor: pointer; color: var(--text-primary); }
@@ -272,23 +318,49 @@
         <div class="detail-head">
           <div><div class="t" id="dTicker"></div><div class="n" id="dName"></div>
             <button class="watch-star" id="btnWatch">☆ ติดตาม</button></div>
-          <div class="p" id="dPrice"></div>
+          <div><div class="p" id="dPrice"></div><div class="quote-chg" id="dDayChg"></div></div>
         </div>
-        <div class="range-pills" id="rangePills">
+        <div class="range-pills scroll" id="rangePills">
           <button data-range="1D">1 วัน</button>
+          <button data-range="5D">5 วัน</button>
           <button data-range="1M" class="active">1 เดือน</button>
+          <button data-range="3M">3 เดือน</button>
           <button data-range="6M">6 เดือน</button>
+          <button data-range="YTD">ต้นปี</button>
           <button data-range="1Y">1 ปี</button>
+          <button data-range="3Y">3 ปี</button>
+          <button data-range="5Y">5 ปี</button>
         </div>
-        <div class="chart-wrap"><svg id="dChart" viewBox="0 0 300 130" preserveAspectRatio="none"><polyline id="dChartLine" fill="none" stroke-width="2"/></svg></div>
+        <div class="chart-tools">
+          <div class="seg" id="chartTypeSeg">
+            <button data-type="line" class="active">กราฟเส้น</button>
+            <button data-type="candle">แท่งเทียน</button>
+          </div>
+          <label class="ma-toggle"><input type="checkbox" id="chkMA"> เส้นค่าเฉลี่ย (MA)</label>
+        </div>
+        <div class="chart-info" id="chartInfo"></div>
+        <div class="chart-box" id="chartBox"><svg id="dChart" height="236"></svg><div class="chart-empty" id="chartEmpty" hidden></div></div>
+        <div class="range-stats" id="rangeStats"></div>
 
-        <div class="summary-row"><span>ราคาเสนอซื้อ (ที่คุณจะซื้อได้)</span><span id="dBuyPrice">กำลังโหลด...</span></div>
-        <div class="summary-row"><span>ราคาเสนอขาย (ที่คุณจะขายได้)</span><span id="dSellPrice">กำลังโหลด...</span></div>
-        <div class="summary-row"><span>P/E</span><span id="dPE">-</span></div>
-        <div class="summary-row"><span>อัตราปันผล</span><span id="dDivYield">-</span></div>
+        <div class="subtabs" id="detailSubtabs">
+          <button data-pane="overview" class="active">ภาพรวม</button>
+          <button data-pane="company">ข้อมูลบริษัท</button>
+          <button data-pane="fin">งบการเงิน</button>
+        </div>
 
-        <p class="section-title" style="font-size:12.5px;font-weight:600;color:var(--text-secondary);margin:14px 0 6px;">ประวัติการจ่ายปันผล (ข้อมูลจริง)</p>
-        <div id="dividendHistoryList"></div>
+        <div id="paneOverview">
+          <div class="summary-row"><span>ราคาเสนอซื้อ (ที่คุณจะซื้อได้)</span><span id="dBuyPrice">กำลังโหลด...</span></div>
+          <div class="summary-row"><span>ราคาเสนอขาย (ที่คุณจะขายได้)</span><span id="dSellPrice">กำลังโหลด...</span></div>
+          <div class="summary-row"><span>P/E</span><span id="dPE">-</span></div>
+          <div class="summary-row"><span>P/BV</span><span id="dPB">-</span></div>
+          <div class="summary-row"><span>อัตราปันผล</span><span id="dDivYield">-</span></div>
+          <div class="summary-row"><span>มูลค่าตลาด</span><span id="dMktCap">-</span></div>
+
+          <p class="section-title" style="font-size:12.5px;font-weight:600;color:var(--text-secondary);margin:14px 0 6px;">ประวัติการจ่ายปันผล (ข้อมูลจริง)</p>
+          <div id="dividendHistoryList"></div>
+        </div>
+        <div id="paneCompany" hidden></div>
+        <div id="paneFin" hidden></div>
 
         <div class="tabgroup" style="margin-top:14px;">
           <button id="btnModeBuy" class="active buy">ซื้อ</button>
@@ -773,7 +845,8 @@
       if (activeSector === WATCH_FILTER) { if (!WATCH[ticker]) return false; }
       else if (activeSector !== "ทั้งหมด" && (s.sector || "อื่นๆ") !== activeSector) return false;
       if (!query) return true;
-      return ticker.toLowerCase().indexOf(query) !== -1 || (s.name || "").toLowerCase().indexOf(query) !== -1;
+      return ticker.toLowerCase().indexOf(query) !== -1 || (s.name || "").toLowerCase().indexOf(query) !== -1 ||
+        (s.nameTh || "").toLowerCase().indexOf(query) !== -1;
     });
 
     tickers.sort(function (a, b) {
@@ -805,7 +878,7 @@
       var row = document.createElement("div");
       row.className = "stock-row";
       row.innerHTML =
-        '<div><div class="name">' + ticker + (WATCH[ticker] ? '<span class="star">★</span>' : '') + '</div><div class="sub">' + esc(s.name) + '</div></div>' +
+        '<div><div class="name">' + ticker + (WATCH[ticker] ? '<span class="star">★</span>' : '') + '</div><div class="sub">' + esc(s.nameTh ? s.nameTh.replace(/^(บริษัท|ธนาคาร)\s*/, "").replace(/\s*จำกัด \(มหาชน\)$/, "") : s.name) + '</div></div>' +
         '<div><div class="price">' + fmt2(s.price) + '</div><div class="chg ' + (up ? "up" : "down") + '">' + (up ? "+" : "") + chg.toFixed(2) + '%</div></div>';
       row.addEventListener("click", function () { openDetail(ticker); });
       el.appendChild(row);
@@ -881,23 +954,386 @@
   }
 
   var currentTicker = null, currentRange = "1M", tradeMode = "buy";
+  var chartType = "line", showMA = false;
+  var DETAIL = {};          // ข้อมูลละเอียดของหุ้นที่เปิดดู (กราฟ ข้อมูลบริษัท งบการเงิน) เก็บไว้ไม่ต้องโหลดซ้ำ
+  var CHART_STATE = null;   // ข้อมูลกราฟที่แสดงอยู่ ใช้กับเส้นชี้ (crosshair)
+  var TH_MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  try { chartType = localStorage.getItem("il_chartType") || "line"; showMA = localStorage.getItem("il_showMA") === "1"; } catch (e) {}
+
+  function bigNum(n) {
+    if (n == null || isNaN(n)) return "-";
+    var a = Math.abs(n);
+    if (a >= 1e12) return (n / 1e12).toFixed(2) + " ล้านล้าน";
+    if (a >= 1e9) return (n / 1e9).toLocaleString("th-TH", { maximumFractionDigits: 1 }) + " พันล้าน";
+    if (a >= 1e6) return (n / 1e6).toLocaleString("th-TH", { maximumFractionDigits: 1 }) + " ล้าน";
+    if (a >= 1e3) return (n / 1e3).toLocaleString("th-TH", { maximumFractionDigits: 1 }) + " พัน";
+    return Math.round(n).toLocaleString("th-TH");
+  }
+  function thDate(t, withYear) {
+    // t = "YYYY-MM-DD" หรือ "YYYY-MM-DD HH:MM"
+    if (!t) return "";
+    var y = +t.slice(0, 4), m = +t.slice(5, 7), d = +t.slice(8, 10);
+    var out = d + " " + TH_MONTHS[m - 1];
+    if (withYear) out += " " + (y + 543);
+    if (t.length > 10) out += " " + t.slice(11, 16) + " น.";
+    return out;
+  }
+  function shiftDate(iso, months) {
+    var d = new Date(iso.slice(0, 10) + "T00:00:00Z");
+    d.setUTCMonth(d.getUTCMonth() + months);
+    return d.toISOString().slice(0, 10);
+  }
+
+  // ===== เลือกข้อมูลตามช่วงเวลา =====
+  // คืนค่า { src: ชุดข้อมูลเต็ม {t,o,h,l,c,v}, start, end, kind } เพื่อให้คำนวณเส้นค่าเฉลี่ยจากข้อมูลก่อนหน้าช่วงได้
+  function legacySeries(ticker) {
+    var closes = (STOCKS[ticker].history && STOCKS[ticker].history["1M"]) || [];
+    if (closes.length < 2) closes = [STOCKS[ticker].price, STOCKS[ticker].price];
+    return { t: closes.map(function () { return ""; }), o: closes, h: closes, l: closes, c: closes, v: closes.map(function () { return 0; }) };
+  }
+  function rangeAvailable(chart, range) {
+    if (!chart) return range === "1M";
+    if (range === "1D" || range === "5D") return chart.i && chart.i.c && chart.i.c.length > 1;
+    if (range === "3Y" || range === "5Y") return chart.w && chart.w.c && chart.w.c.length > 1;
+    return chart.d && chart.d.c && chart.d.c.length > 1;
+  }
+  function selectSeries(ticker, range) {
+    var chart = DETAIL[ticker] && DETAIL[ticker].chart;
+    if (!chart || !rangeAvailable(chart, range)) {
+      var lg = legacySeries(ticker);
+      return { src: lg, start: 0, end: lg.c.length, kind: "d", legacy: true };
+    }
+    var src, kind, cutoff = null;
+    if (range === "1D" || range === "5D") {
+      src = chart.i; kind = "i";
+      var lastDay = src.t[src.t.length - 1].slice(0, 10);
+      if (range === "1D") cutoff = lastDay;
+    } else if (range === "3Y" || range === "5Y") {
+      src = chart.w; kind = "w";
+      cutoff = shiftDate(src.t[src.t.length - 1], range === "3Y" ? -36 : -60);
+    } else {
+      src = chart.d; kind = "d";
+      var last = src.t[src.t.length - 1];
+      var months = { "1M": -1, "3M": -3, "6M": -6, "1Y": -12 }[range];
+      cutoff = range === "YTD" ? last.slice(0, 4) + "-01-01" : shiftDate(last, months);
+    }
+    var start = 0;
+    if (cutoff) { while (start < src.t.length - 1 && src.t[start] < cutoff) start++; }
+    if (src.t.length - start < 2) start = Math.max(0, src.t.length - 2);
+    return { src: src, start: start, end: src.t.length, kind: kind };
+  }
+  function movingAvg(arr, n) {
+    var out = new Array(arr.length), sum = 0;
+    for (var i = 0; i < arr.length; i++) {
+      sum += arr[i];
+      if (i >= n) sum -= arr[i - n];
+      out[i] = i >= n - 1 ? sum / n : null;
+    }
+    return out;
+  }
+  function niceTicks(lo, hi, count) {
+    var span = hi - lo || 1;
+    var raw = span / count;
+    var mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var step = [1, 2, 2.5, 5, 10].map(function (m) { return m * mag; }).find(function (s) { return s >= raw; }) || mag * 10;
+    var ticks = [];
+    for (var v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) ticks.push(+v.toFixed(6));
+    return ticks;
+  }
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  // ===== วาดกราฟ =====
+  function renderChart() {
+    if (!currentTicker) return;
+    var svg = document.getElementById("dChart");
+    var box = document.getElementById("chartBox");
+    var emptyEl = document.getElementById("chartEmpty");
+    var W = box.clientWidth || 360, H = 236;
+    var PR = 46, PT = 10, priceH = 150, gap = 8, volH = 44, axisH = 20;
+    var plotW = W - PR;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("width", W);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    var sel = selectSeries(currentTicker, currentRange);
+    var src = sel.src, s0 = sel.start, n = sel.end - sel.start;
+    var t = src.t.slice(s0), o = src.o.slice(s0), h = src.h.slice(s0), l = src.l.slice(s0), c = src.c.slice(s0), v = src.v.slice(s0);
+    emptyEl.hidden = true;
+
+    var detail = DETAIL[currentTicker];
+    var prevClose = detail && detail.prevClose;
+    // ฐานคำนวณการเปลี่ยนแปลงของช่วง: 1 วัน เทียบราคาปิดวันก่อน, ช่วงอื่นเทียบราคาปิดก่อนเริ่มช่วง
+    var base = (currentRange === "1D" && prevClose) ? prevClose : (s0 > 0 ? src.c[s0 - 1] : (o[0] || c[0]));
+    var last = c[n - 1];
+    var up = last >= base;
+    var colUp = "#34d399", colDown = "#f87171", col = up ? colUp : colDown;
+
+    var ma20 = null, ma50 = null;
+    if (showMA && !sel.legacy) {
+      ma20 = movingAvg(src.c, 20).slice(s0);
+      ma50 = movingAvg(src.c, 50).slice(s0);
+    }
+
+    var lo = Infinity, hi = -Infinity;
+    for (var i = 0; i < n; i++) {
+      var a = chartType === "candle" ? l[i] : c[i], b = chartType === "candle" ? h[i] : c[i];
+      if (a < lo) lo = a; if (b > hi) hi = b;
+      if (ma20 && ma20[i] != null) { lo = Math.min(lo, ma20[i]); hi = Math.max(hi, ma20[i]); }
+      if (ma50 && ma50[i] != null) { lo = Math.min(lo, ma50[i]); hi = Math.max(hi, ma50[i]); }
+    }
+    if (currentRange === "1D" && prevClose) { lo = Math.min(lo, prevClose); hi = Math.max(hi, prevClose); }
+    var pad = (hi - lo) * 0.08 || hi * 0.01 || 1;
+    lo -= pad; hi += pad;
+
+    var step = plotW / n;
+    function X(i) { return step * (i + 0.5); }
+    function Y(p) { return PT + (hi - p) / (hi - lo) * priceH; }
+    var volTop = PT + priceH + gap;
+    var vmax = Math.max.apply(null, v.concat([1]));
+
+    // เส้นตาราง + ราคาแกนขวา
+    var grid = el("g", {}, svg);
+    niceTicks(lo, hi, 4).forEach(function (p) {
+      var y = Y(p);
+      if (y < PT - 1 || y > PT + priceH + 1) return;
+      el("line", { x1: 0, x2: plotW, y1: y, y2: y, stroke: "#2a2e37", "stroke-width": 0.5 }, grid);
+      var tx = el("text", { x: plotW + 5, y: y + 3.5, fill: "#676e7a", "font-size": 10 }, grid);
+      tx.textContent = p >= 100 ? p.toFixed(0) : p >= 10 ? p.toFixed(1) : p.toFixed(2);
+    });
+    el("line", { x1: 0, x2: plotW, y1: volTop - gap / 2, y2: volTop - gap / 2, stroke: "#2a2e37", "stroke-width": 0.5 }, grid);
+
+    // ป้ายวันที่แกนล่าง (~4 จุด)
+    if (!sel.legacy) {
+      var labelCount = Math.max(2, Math.min(5, Math.floor(plotW / 80)));
+      for (var k = 0; k < labelCount; k++) {
+        var idx = Math.round((n - 1) * (k + 0.5) / labelCount);
+        var lbl;
+        if (sel.kind === "i") lbl = currentRange === "1D" ? t[idx].slice(11, 16) : thDate(t[idx].slice(0, 10));
+        else if (sel.kind === "w" || currentRange === "1Y") lbl = TH_MONTHS[+t[idx].slice(5, 7) - 1] + " " + String(+t[idx].slice(0, 4) + 543).slice(2);
+        else lbl = thDate(t[idx]);
+        var tl = el("text", { x: X(idx), y: H - 6, fill: "#676e7a", "font-size": 10, "text-anchor": "middle" }, svg);
+        tl.textContent = lbl;
+      }
+    }
+
+    // ปริมาณซื้อขาย (วอลุ่ม)
+    var vg = el("g", { opacity: 0.45 }, svg);
+    var bw = Math.max(1, step * 0.7);
+    for (var j = 0; j < n; j++) {
+      if (!v[j]) continue;
+      var vh = (v[j] / vmax) * volH;
+      el("rect", { x: X(j) - bw / 2, y: volTop + volH - vh, width: bw, height: vh, fill: c[j] >= o[j] ? colUp : colDown }, vg);
+    }
+
+    // เส้นราคาปิดวันก่อน (เฉพาะ 1 วัน)
+    if (currentRange === "1D" && prevClose) {
+      el("line", { x1: 0, x2: plotW, y1: Y(prevClose), y2: Y(prevClose), stroke: "#9aa1ad", "stroke-width": 0.8, "stroke-dasharray": "3 3" }, svg);
+    }
+
+    if (chartType === "candle") {
+      var cg = el("g", {}, svg);
+      var cw = Math.max(1, Math.min(10, step * 0.65));
+      for (var q = 0; q < n; q++) {
+        var isUp = c[q] >= o[q], cc = isUp ? colUp : colDown;
+        el("line", { x1: X(q), x2: X(q), y1: Y(h[q]), y2: Y(l[q]), stroke: cc, "stroke-width": 1 }, cg);
+        var top = Y(Math.max(o[q], c[q])), bot = Y(Math.min(o[q], c[q]));
+        el("rect", { x: X(q) - cw / 2, y: top, width: cw, height: Math.max(1, bot - top), fill: cc }, cg);
+      }
+    } else {
+      var pts = c.map(function (p, i2) { return X(i2).toFixed(1) + "," + Y(p).toFixed(1); });
+      var gradId = "g" + Date.now();
+      var defs = el("defs", {}, svg);
+      var lg = el("linearGradient", { id: gradId, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+      el("stop", { offset: "0%", "stop-color": col, "stop-opacity": 0.28 }, lg);
+      el("stop", { offset: "100%", "stop-color": col, "stop-opacity": 0 }, lg);
+      el("polygon", { points: X(0).toFixed(1) + "," + (PT + priceH) + " " + pts.join(" ") + " " + X(n - 1).toFixed(1) + "," + (PT + priceH), fill: "url(#" + gradId + ")" }, svg);
+      el("polyline", { points: pts.join(" "), fill: "none", stroke: col, "stroke-width": 1.8, "stroke-linejoin": "round" }, svg);
+    }
+
+    function maLine(arr, color) {
+      var p2 = [];
+      arr.forEach(function (val, i3) { if (val != null) p2.push(X(i3).toFixed(1) + "," + Y(val).toFixed(1)); });
+      if (p2.length > 1) el("polyline", { points: p2.join(" "), fill: "none", stroke: color, "stroke-width": 1.2, opacity: 0.9 }, svg);
+    }
+    if (ma20) maLine(ma20, "#fbbf24");
+    if (ma50) maLine(ma50, "#a78bfa");
+
+    // เส้นชี้ (crosshair)
+    var cross = el("g", { visibility: "hidden" }, svg);
+    var cv = el("line", { y1: PT, y2: volTop + volH, stroke: "#9aa1ad", "stroke-width": 0.7, "stroke-dasharray": "2 2" }, cross);
+    var ch = el("line", { x1: 0, x2: plotW, stroke: "#9aa1ad", "stroke-width": 0.7, "stroke-dasharray": "2 2" }, cross);
+    var dot = el("circle", { r: 3.5, fill: col, stroke: "#0e1013", "stroke-width": 1.5 }, cross);
+    var tagBg = el("rect", { x: plotW + 1, width: PR - 2, height: 16, rx: 3, fill: "#eef0f3" }, cross);
+    var tagTx = el("text", { x: plotW + PR / 2, "font-size": 10, "text-anchor": "middle", fill: "#0e1013", "font-weight": 600 }, cross);
+
+    CHART_STATE = { t: t, o: o, h: h, l: l, c: c, v: v, ma20: ma20, ma50: ma50, n: n, step: step, legacy: !!sel.legacy, kind: sel.kind,
+      show: function (i4) {
+        cross.setAttribute("visibility", "visible");
+        var x = X(i4), y = Y(c[i4]);
+        cv.setAttribute("x1", x); cv.setAttribute("x2", x);
+        ch.setAttribute("y1", y); ch.setAttribute("y2", y);
+        dot.setAttribute("cx", x); dot.setAttribute("cy", y);
+        tagBg.setAttribute("y", y - 8); tagTx.setAttribute("y", y + 3.5);
+        tagTx.textContent = fmt2(c[i4]);
+        renderChartInfo(i4);
+      },
+      hide: function () { cross.setAttribute("visibility", "hidden"); renderChartInfo(n - 1); }
+    };
+    renderChartInfo(n - 1);
+    renderRangeStats(base, c, h, l, v, sel);
+
+    if (sel.legacy && DETAIL[currentTicker] && !rangeAvailable(DETAIL[currentTicker].chart, currentRange)) {
+      emptyEl.textContent = "ยังไม่มีข้อมูลกราฟช่วงนี้ (ระบบจะดึงให้ในรอบอัปเดตถัดไป)";
+      emptyEl.hidden = false;
+    }
+  }
+
+  function renderChartInfo(i) {
+    var st = CHART_STATE, info = document.getElementById("chartInfo");
+    if (!st) { info.innerHTML = ""; return; }
+    if (st.legacy) {
+      info.innerHTML = 'ราคาปิด <b>' + fmt2(st.c[i]) + '</b>';
+      return;
+    }
+    var dateTxt = st.kind === "w" ? "สัปดาห์ถึง " + thDate(st.t[i], true) : thDate(st.t[i], true);
+    var html = '<b>' + dateTxt + '</b> · เปิด <b>' + fmt2(st.o[i]) + '</b> สูง <b>' + fmt2(st.h[i]) + '</b> ต่ำ <b>' + fmt2(st.l[i]) +
+      '</b> ปิด <b>' + fmt2(st.c[i]) + '</b> · วอลุ่ม <b>' + bigNum(st.v[i]) + '</b> หุ้น';
+    if (st.ma20) {
+      html += '<br><span class="ma20">● MA20 ' + (st.ma20[i] != null ? fmt2(st.ma20[i]) : "-") + '</span>&nbsp; <span class="ma50">● MA50 ' + (st.ma50[i] != null ? fmt2(st.ma50[i]) : "-") + '</span>';
+    }
+    info.innerHTML = html;
+  }
+
+  function renderRangeStats(base, c, h, l, v, sel) {
+    var last = c[c.length - 1], chg = last - base, pct = base ? chg / base * 100 : 0;
+    var hi = Math.max.apply(null, sel.legacy ? c : h), lo = Math.min.apply(null, sel.legacy ? c : l);
+    var vavg = v.reduce(function (a, b) { return a + b; }, 0) / v.length;
+    var volLabel = sel.kind === "i" ? "วอลุ่ม/15 นาที" : sel.kind === "w" ? "วอลุ่ม/สัปดาห์" : "วอลุ่ม/วัน";
+    document.getElementById("rangeStats").innerHTML =
+      '<div><div class="l">เปลี่ยนแปลง</div><div class="v ' + cls(chg) + '">' + signed(pct, 2) + '%</div></div>' +
+      '<div><div class="l">สูงสุดช่วงนี้</div><div class="v">' + fmt2(hi) + '</div></div>' +
+      '<div><div class="l">ต่ำสุดช่วงนี้</div><div class="v">' + fmt2(lo) + '</div></div>' +
+      '<div><div class="l">' + volLabel + '</div><div class="v">' + (sel.legacy ? "-" : bigNum(vavg)) + '</div></div>';
+  }
+
+  function pointerToIndex(ev) {
+    var st = CHART_STATE; if (!st) return null;
+    var rect = document.getElementById("dChart").getBoundingClientRect();
+    var x = ev.clientX - rect.left;
+    var i = Math.floor(x / st.step);
+    if (i < 0 || i >= st.n) return null;
+    return i;
+  }
+  (function setupCrosshair() {
+    var svg = document.getElementById("dChart");
+    function move(ev) { var i = pointerToIndex(ev); if (i == null || !CHART_STATE) return; CHART_STATE.show(i); }
+    svg.addEventListener("pointermove", move);
+    svg.addEventListener("pointerdown", move);
+    svg.addEventListener("pointerleave", function () { if (CHART_STATE) CHART_STATE.hide(); });
+    svg.addEventListener("pointercancel", function () { if (CHART_STATE) CHART_STATE.hide(); });
+  })();
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { if (!document.getElementById("tab-detail").hidden) renderChart(); }, 150);
+  });
+
+  function updateRangeButtons() {
+    var chart = DETAIL[currentTicker] && DETAIL[currentTicker].chart;
+    document.querySelectorAll("#rangePills button").forEach(function (b) {
+      var r = b.getAttribute("data-range");
+      b.disabled = !!DETAIL[currentTicker] && !rangeAvailable(chart, r);
+      b.classList.toggle("active", r === currentRange);
+    });
+  }
+  function scrollActivePillIntoView() {
+    var row = document.getElementById("rangePills");
+    var act = row.querySelector("button.active");
+    if (act) row.scrollLeft = Math.max(0, act.offsetLeft - row.offsetLeft - 60);
+  }
+
+  document.querySelectorAll("#rangePills button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (btn.disabled) return;
+      currentRange = btn.getAttribute("data-range");
+      updateRangeButtons();
+      renderChart();
+    });
+  });
+  document.querySelectorAll("#chartTypeSeg button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      chartType = btn.getAttribute("data-type");
+      try { localStorage.setItem("il_chartType", chartType); } catch (e) {}
+      syncChartTools();
+      renderChart();
+    });
+  });
+  document.getElementById("chkMA").addEventListener("change", function (ev) {
+    showMA = ev.target.checked;
+    try { localStorage.setItem("il_showMA", showMA ? "1" : "0"); } catch (e) {}
+    renderChart();
+  });
+  function syncChartTools() {
+    document.querySelectorAll("#chartTypeSeg button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-type") === chartType); });
+    document.getElementById("chkMA").checked = showMA;
+  }
+
+  // ===== แท็บย่อยในหน้ารายละเอียดหุ้น =====
+  var currentPane = "overview";
+  document.querySelectorAll("#detailSubtabs button").forEach(function (btn) {
+    btn.addEventListener("click", function () { setPane(btn.getAttribute("data-pane")); });
+  });
+  function setPane(name) {
+    currentPane = name;
+    document.querySelectorAll("#detailSubtabs button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-pane") === name); });
+    document.getElementById("paneOverview").hidden = name !== "overview";
+    document.getElementById("paneCompany").hidden = name !== "company";
+    document.getElementById("paneFin").hidden = name !== "fin";
+  }
+
+  function renderDayChange(ticker) {
+    var d = DETAIL[ticker], elc = document.getElementById("dDayChg");
+    var price = STOCKS[ticker].price;
+    var prev = d && d.prevClose;
+    if (!prev && d && d.chart && d.chart.d && d.chart.d.c.length > 1) prev = d.chart.d.c[d.chart.d.c.length - 2];
+    if (!prev) { elc.innerHTML = ""; return; }
+    var chg = price - prev;
+    elc.innerHTML = '<span class="' + cls(chg) + '">' + signed(chg, 2) + ' (' + signed(chg / prev * 100, 2) + '%)</span><span class="lbl">เทียบราคาปิดวันก่อน</span>';
+  }
 
   function openDetail(ticker) {
     currentTicker = ticker; currentRange = "1M"; tradeMode = "buy";
+    var s = STOCKS[ticker];
     document.getElementById("dTicker").textContent = ticker;
-    document.getElementById("dName").textContent = STOCKS[ticker].name;
-    document.getElementById("dPrice").textContent = fmt2(STOCKS[ticker].price);
-    document.getElementById("dPE").textContent = STOCKS[ticker].peRatio != null ? STOCKS[ticker].peRatio.toFixed(1) : "ไม่มีข้อมูล";
-    document.getElementById("dDivYield").textContent = STOCKS[ticker].dividendYield != null ? (STOCKS[ticker].dividendYield * 100).toFixed(2) + "%" : "ไม่มีข้อมูล";
+    document.getElementById("dName").textContent = s.nameTh || s.name;
+    document.getElementById("dPrice").textContent = fmt2(s.price);
+    document.getElementById("dDayChg").innerHTML = "";
+    document.getElementById("dPE").textContent = s.peRatio != null ? s.peRatio.toFixed(1) + " เท่า" : "ไม่มีข้อมูล";
+    document.getElementById("dPB").textContent = s.pbRatio != null ? s.pbRatio.toFixed(2) + " เท่า" : "ไม่มีข้อมูล";
+    document.getElementById("dDivYield").textContent = s.dividendYield != null ? (s.dividendYield * 100).toFixed(2) + "%" : "ไม่มีข้อมูล";
+    document.getElementById("dMktCap").textContent = s.marketCap != null ? bigNum(s.marketCap) + " บาท" : "ไม่มีข้อมูล";
     document.getElementById("qtyInput").value = 100;
     document.getElementById("reasonInput").value = "";
     document.getElementById("tradeError").hidden = true;
-    document.querySelectorAll("#rangePills button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-range") === "1M"); });
+    document.getElementById("paneCompany").innerHTML = '<div class="spinner"></div>';
+    document.getElementById("paneFin").innerHTML = '<div class="spinner"></div>';
+    syncChartTools();
+    setPane("overview");
     setTradeMode("buy");
+    switchTab("detail");
+    updateRangeButtons();
+    scrollActivePillIntoView();
     renderChart();
     updateTradeSummary();
     updateWatchButton();
-    switchTab("detail");
     loadStockDetail(ticker);
   }
   document.getElementById("btnBackToMarket").addEventListener("click", function () { switchTab("market"); });
@@ -909,14 +1345,22 @@
     divEl.innerHTML = '<div class="spinner" style="margin:14px auto;width:18px;height:18px;"></div>';
 
     try {
-      var detail = await api("/api/stocks/" + ticker);
+      var detail = DETAIL[ticker] && DETAIL[ticker]._fresh ? DETAIL[ticker] : await api("/api/stocks/" + ticker);
+      detail._fresh = true;
+      DETAIL[ticker] = detail;
+      if (currentTicker !== ticker) return;
 
       // เก็บราคาซื้อ/ขายจริงไว้ใช้คำนวณในหน้าซื้อขาย
       STOCKS[ticker].buyPrice = detail.buyPrice;
       STOCKS[ticker].sellPrice = detail.sellPrice;
       document.getElementById("dBuyPrice").textContent = fmt2(detail.buyPrice) + " บาท";
       document.getElementById("dSellPrice").textContent = fmt2(detail.sellPrice) + " บาท";
-      if (currentTicker === ticker) updateTradeSummary();
+      updateTradeSummary();
+      renderDayChange(ticker);
+      updateRangeButtons();
+      renderChart();
+      renderCompany(ticker);
+      renderFinancials(ticker);
 
       var divs = detail.dividendHistory || [];
       if (divs.length === 0) {
@@ -926,42 +1370,121 @@
         divs.forEach(function (d) {
           var row = document.createElement("div");
           row.className = "summary-row";
-          row.innerHTML = '<span>' + d.date + '</span><span>' + d.amountPerShare.toFixed(2) + ' บาท/หุ้น</span>';
+          row.innerHTML = '<span>' + thDate(d.date, true) + '</span><span>' + d.amountPerShare.toFixed(2) + ' บาท/หุ้น</span>';
           divEl.appendChild(row);
         });
       }
     } catch (e) {
+      if (currentTicker !== ticker) return;
       document.getElementById("dBuyPrice").textContent = "-";
       document.getElementById("dSellPrice").textContent = "-";
       divEl.innerHTML = '<div class="empty-state" style="padding:14px 0;">โหลดข้อมูลไม่สำเร็จ</div>';
+      document.getElementById("paneCompany").innerHTML = '<div class="empty-state">โหลดข้อมูลไม่สำเร็จ</div>';
+      document.getElementById("paneFin").innerHTML = '<div class="empty-state">โหลดข้อมูลไม่สำเร็จ</div>';
     }
   }
 
-  document.querySelectorAll("#rangePills button").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      document.querySelectorAll("#rangePills button").forEach(function (b) { b.classList.remove("active"); });
-      btn.classList.add("active");
-      currentRange = btn.getAttribute("data-range");
-      renderChart();
-    });
-  });
+  // ===== ข้อมูลบริษัท =====
+  function renderCompany(ticker) {
+    var d = DETAIL[ticker], p = d.profile || {}, th = p.th, s = STOCKS[ticker];
+    var h = "";
+    if (th) {
+      h += '<div class="co-name">' + esc(th.name_th) + '</div>';
+      h += '<p class="co-summary">' + esc(th.summary) + '</p>';
+      if (th.watch) h += '<div class="co-watch"><div class="h">🔎 ปัจจัยที่ควรติดตาม</div>' + esc(th.watch) + '</div>';
+    } else if (p.summary_en) {
+      h += '<div class="co-name">' + esc(s.name) + '</div>';
+      h += '<div class="co-note">ยังไม่มีคำอธิบายภาษาไทยของบริษัทนี้ — แสดงข้อมูลภาษาอังกฤษจาก Yahoo Finance ไปก่อน</div>';
+      h += '<p class="co-summary en">' + esc(p.summary_en) + '</p>';
+    } else {
+      h += '<div class="co-name">' + esc(s.name) + '</div>';
+      h += '<div class="empty-state" style="padding:14px 0;">ยังไม่มีคำอธิบายธุรกิจของบริษัทนี้</div>';
+    }
+    h += '<div class="summary-row"><span>กลุ่มธุรกิจ</span><span>' + esc(s.sector || "-") + '</span></div>';
+    if (p.industry) h += '<div class="summary-row"><span>อุตสาหกรรม</span><span>' + esc(p.industry) + '</span></div>';
+    h += '<div class="summary-row"><span>มูลค่าตลาด</span><span>' + (s.marketCap != null ? bigNum(s.marketCap) + " บาท" : "-") + '</span></div>';
+    if (p.employees) h += '<div class="summary-row"><span>จำนวนพนักงาน</span><span>' + Number(p.employees).toLocaleString("th-TH") + ' คน</span></div>';
+    if (p.website && /^https?:\/\//i.test(p.website)) {
+      h += '<div class="summary-row"><span>เว็บไซต์</span><a class="co-link" href="' + esc(p.website) + '" target="_blank" rel="noopener noreferrer">' + esc(p.website.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "")) + '</a></div>';
+    }
+    h += '<div class="co-src">' + (th ? "คำอธิบายภาษาไทยเรียบเรียงเพื่อการศึกษา ข้อมูลอาจไม่เป็นปัจจุบัน ควรอ่านรายงานประจำปี (56-1 One Report) ของบริษัทประกอบ · " : "") +
+      "ตัวเลขจาก Yahoo Finance</div>";
+    document.getElementById("paneCompany").innerHTML = h;
+  }
 
-  function renderChart() {
-    var arr = (STOCKS[currentTicker].history && STOCKS[currentTicker].history[currentRange]) || [STOCKS[currentTicker].price];
-    if (arr.length < 2) arr = [arr[0], arr[0]];
-    var min = Math.min.apply(null, arr), max = Math.max.apply(null, arr);
-    var pad = (max - min) * 0.1 || 1;
-    var lo = min - pad, hi = max + pad;
-    var w = 300, h = 130;
-    var pts = arr.map(function (v, i) {
-      var x = (i / (arr.length - 1)) * w;
-      var y = h - ((v - lo) / (hi - lo)) * h;
-      return x.toFixed(1) + "," + y.toFixed(1);
-    }).join(" ");
-    var up = arr[arr.length - 1] >= arr[0];
-    var line = document.getElementById("dChartLine");
-    line.setAttribute("points", pts);
-    line.setAttribute("stroke", up ? "#0f6e56" : "#a32d2d");
+  // ===== งบการเงินย้อนหลัง =====
+  function renderFinancials(ticker) {
+    var f = DETAIL[ticker].financials, box = document.getElementById("paneFin");
+    if (!f || !f.periods || !f.periods.length) {
+      box.innerHTML = '<div class="empty-state">ยังไม่มีข้อมูลงบการเงินของบริษัทนี้<br><span style="font-size:11px;">ระบบดึงงบการเงินให้อัตโนมัติวันละครั้ง (รอบ 16:00 น.)</span></div>';
+      return;
+    }
+    var currency = (DETAIL[ticker].profile && DETAIL[ticker].profile.currency) || "THB";
+    var years = f.periods.map(function (p) { return +p.slice(0, 4) + 543; });
+    var M = 1e6;
+    function cell(v, kind) {
+      if (v == null || isNaN(v)) return '<td style="color:var(--text-muted)">-</td>';
+      if (kind === "pct") return '<td class="' + cls(v) + '">' + v.toFixed(1) + '%</td>';
+      if (kind === "x") return '<td>' + v.toFixed(2) + '</td>';
+      if (kind === "eps") return '<td>' + v.toFixed(2) + '</td>';
+      return '<td' + (v < 0 ? ' class="down"' : '') + '>' + Math.round(v / M).toLocaleString("th-TH") + '</td>';
+    }
+    function ratio(a, b, mul) { return a.map(function (x, i) { return (x != null && b[i]) ? x / b[i] * (mul || 1) : null; }); }
+    var rev = f.revenue || [], ni = f.netIncome || [], eq = f.equity || [], liab = f.totalLiabilities || [];
+    var growth = rev.map(function (x, i) { return (i > 0 && x != null && rev[i - 1]) ? (x - rev[i - 1]) / Math.abs(rev[i - 1]) * 100 : null; });
+
+    var rows = [
+      ["grp", "งบกำไรขาดทุน (ล้าน" + (currency === "THB" ? "บาท" : " " + currency) + ")"],
+      ["รายได้รวม", rev], ["รายได้เติบโต", growth, "pct"], ["กำไรสุทธิ", ni], ["อัตรากำไรสุทธิ", ratio(ni, rev, 100), "pct"],
+      ["กำไรต่อหุ้น (EPS, บาท)", f.eps || [], "eps"],
+      ["grp", "งบฐานะการเงิน (ล้าน" + (currency === "THB" ? "บาท" : " " + currency) + ")"],
+      ["สินทรัพย์รวม", f.totalAssets || []], ["หนี้สินรวม", liab], ["ส่วนของผู้ถือหุ้น", eq],
+      ["ROE", ratio(ni, eq, 100), "pct"], ["หนี้สินต่อทุน (D/E, เท่า)", ratio(liab, eq), "x"],
+      ["grp", "งบกระแสเงินสด (ล้าน" + (currency === "THB" ? "บาท" : " " + currency) + ")"],
+      ["เงินสดจากการดำเนินงาน", f.operatingCashFlow || []], ["กระแสเงินสดอิสระ", f.freeCashFlow || []]
+    ];
+    var h = '<div class="fin-chart">' + finChartSvg(years, rev, ni) + '</div>';
+    h += '<div class="fin-wrap"><table class="fin"><thead><tr><th>ปีงบ</th>' + years.map(function (y) { return '<th>' + y + '</th>'; }).join("") + '</tr></thead><tbody>';
+    rows.forEach(function (r) {
+      if (r[0] === "grp") { h += '<tr class="grp"><td colspan="' + (years.length + 1) + '">' + r[1] + '</td></tr>'; return; }
+      var vals = r[1];
+      if (!vals.some(function (x) { return x != null; })) return;
+      h += '<tr><td>' + r[0] + '</td>' + years.map(function (_, i) { return cell(vals[i], r[2]); }).join("") + '</tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<details class="glossary"><summary>📘 อ่านงบการเงินอย่างไร</summary>' +
+      '<p><b>รายได้รวม</b> เงินที่บริษัทได้จากการขายสินค้า/บริการทั้งปี ถ้าโตต่อเนื่องแปลว่าธุรกิจขยายตัว</p>' +
+      '<p><b>กำไรสุทธิ</b> เงินที่เหลือหลังหักต้นทุน ค่าใช้จ่าย ดอกเบี้ย และภาษีทั้งหมดแล้ว</p>' +
+      '<p><b>อัตรากำไรสุทธิ</b> = กำไรสุทธิ ÷ รายได้ บอกว่าขายได้ 100 บาท เหลือเป็นกำไรกี่บาท</p>' +
+      '<p><b>EPS</b> กำไรต่อหุ้น 1 หุ้น ใช้คำนวณ P/E (ราคาหุ้น ÷ EPS)</p>' +
+      '<p><b>ROE</b> = กำไรสุทธิ ÷ ส่วนของผู้ถือหุ้น บอกว่าบริษัทใช้เงินของผู้ถือหุ้นสร้างกำไรได้ดีแค่ไหน (ยิ่งสูงยิ่งดี โดยทั่วไป 10-15% ขึ้นไปถือว่าดี)</p>' +
+      '<p><b>D/E</b> = หนี้สิน ÷ ส่วนของผู้ถือหุ้น ยิ่งสูงยิ่งกู้มาก ความเสี่ยงสูงขึ้น (ธนาคารและบริษัทการเงินมีค่า D/E สูงเป็นปกติ)</p>' +
+      '<p><b>กระแสเงินสดอิสระ</b> เงินสดที่เหลือหลังลงทุนขยายกิจการ เป็นแหล่งเงินสำหรับจ่ายปันผลและชำระหนี้</p></details>';
+    h += '<div class="co-src">ที่มา: Yahoo Finance งบการเงินรวมรายปี (ปีบัญชีสิ้นสุด ' + thDate(f.periods[f.periods.length - 1], true) + ') · ปีงบแสดงเป็น พ.ศ.</div>';
+    box.innerHTML = h;
+  }
+
+  function finChartSvg(years, rev, ni) {
+    var W = 360, H = 130, PB = 18, PT = 6;
+    var vals = rev.concat(ni).filter(function (x) { return x != null; });
+    if (!vals.length) return "";
+    var max = Math.max.apply(null, vals.concat([0])), min = Math.min.apply(null, vals.concat([0]));
+    var span = max - min || 1, plotH = H - PB - PT;
+    function Y(v) { return PT + (max - v) / span * plotH; }
+    var gw = W / years.length, bw = Math.min(26, gw * 0.3);
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block">';
+    svg += '<line x1="0" x2="' + W + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="#2a2e37" stroke-width="0.8"/>';
+    years.forEach(function (y, i) {
+      var cx = gw * (i + 0.5);
+      [[rev[i], "#60a5fa", -1], [ni[i], ni[i] != null && ni[i] < 0 ? "#f87171" : "#34d399", 1]].forEach(function (b) {
+        if (b[0] == null) return;
+        var y0 = Y(Math.max(0, b[0])), y1 = Y(Math.min(0, b[0]));
+        svg += '<rect x="' + (cx + (b[2] < 0 ? -bw - 1 : 1)) + '" y="' + y0 + '" width="' + bw + '" height="' + Math.max(1, y1 - y0) + '" rx="2" fill="' + b[1] + '"/>';
+      });
+      svg += '<text x="' + cx + '" y="' + (H - 4) + '" fill="#676e7a" font-size="10" text-anchor="middle">' + y + '</text>';
+    });
+    svg += '</svg>';
+    return '<div class="fin-legend"><span><i style="background:#60a5fa"></i>รายได้รวม</span><span><i style="background:#34d399"></i>กำไรสุทธิ</span></div>' + svg;
   }
 
   document.getElementById("btnModeBuy").addEventListener("click", function () { setTradeMode("buy"); });

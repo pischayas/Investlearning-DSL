@@ -47,8 +47,16 @@ jobs:
 
       # ถ้า Yahoo ตอบกลับสำเร็จน้อยกว่า 70% ขั้นตอนนี้จะ "ล้มเหลว" และขั้นตอนนำเข้าด้านล่างจะถูกข้าม
       # ข้อมูลเดิมในระบบจึงปลอดภัย (รอบนั้นจะขึ้น ❌ ในแท็บ Actions)
+      # รอบ 16:00 น. (09:00 UTC) และรอบที่กดรันเอง จะดึง "งบการเงินย้อนหลัง" เพิ่มด้วย (ช้ากว่าปกติ ~15-20 นาที)
+      # รอบ 10:00 และ 13:00 น. ดึงแค่ราคา/กราฟ เพื่อให้เสร็จเร็ว (งบการเงินเดิมในระบบยังอยู่ ไม่ถูกลบ)
       - name: Fetch latest stock data from Yahoo Finance
-        run: python fetch_set_data.py --output set_data.json
+        run: |
+          FLAGS=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%H)" -ge 8 ]; then
+            FLAGS="--fundamentals"
+            echo "รอบนี้ดึงงบการเงินด้วย"
+          fi
+          python fetch_set_data.py --output set_data.json $FLAGS
 
       - name: Import into Turso
         env:

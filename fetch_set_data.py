@@ -11,7 +11,7 @@ fetch_set_data.py
    -> ใช้ไลบรารี "financedatabase" (โอเพนซอร์ส สัญญาอนุญาต MIT)
       เป็นฐานข้อมูลนิ่งที่รวบรวมไว้แล้ว ไม่ใช่การ scrape สดจากเว็บไหน
       ครอบคลุมหุ้นที่จดทะเบียนใน SET ประมาณ 700+ บริษัท
-2. ราคา + ข้อมูลการเงิน (P/E, P/B, ปันผล, กราฟราคาย้อนหลัง)
+2. ราคา + ข้อมูลการเงิน (P/E, P/B, ปันผล, กราฟราคาย้อนหลัง 5 ปี, ระหว่างวัน, งบการเงินรายปี)
    -> ใช้ yfinance (Yahoo Finance) ตามที่คุยกันไว้ก่อนหน้า
 
 ทำไมไม่ scrape จาก set.or.th หรือ Yahoo โดยตรงเพื่อเอารายชื่อ
@@ -30,6 +30,8 @@ fetch_set_data.py
 2. รันคำสั่ง:
        python fetch_set_data.py --output set_data.json
    (ไม่ต้องเตรียมไฟล์ CSV เองแล้ว สคริปต์จะดึงรายชื่อให้อัตโนมัติจาก financedatabase)
+
+   เพิ่ม --fundamentals ถ้าต้องการงบการเงินรายปีด้วย (GitHub Actions ทำให้เองวันละรอบ)
 
    ถ้าอยากใช้รายชื่อของตัวเอง (เช่น เฉพาะ SET50) ยังส่ง --input ไฟล์ CSV เข้ามาแทนได้เหมือนเดิม
 
@@ -57,10 +59,24 @@ except ImportError:
     sys.exit(1)
 
 SLEEP_SECONDS = 1.2  # หน่วงเวลาระหว่างบริษัท กันโดน rate-limit
-HISTORY_PERIODS = {
-    "1mo": "1mo",
-    "6mo": "6mo",
-    "1y": "1y",
+
+# กราฟราคาแบบละเอียด (มีวันที่ + ราคาเปิด/สูง/ต่ำ/ปิด + ปริมาณซื้อขาย)
+#   "i" = ระหว่างวัน แท่งละ 15 นาที ย้อนหลัง 5 วันทำการ  -> ใช้กับช่วง 1 วัน / 5 วัน
+#   "d" = รายวัน ย้อนหลังประมาณ 13 เดือน                -> ใช้กับช่วง 1 เดือน ถึง 1 ปี
+#   "w" = รายสัปดาห์ ย้อนหลัง 5 ปี                       -> ใช้กับช่วง 3 ปี / 5 ปี
+DAILY_KEEP_DAYS = 400
+INTRADAY_INTERVAL = "15m"
+
+# แถวที่ต้องการจากงบการเงินรายปีของ Yahoo (ชื่อแถวอาจต่างกันในแต่ละบริษัท จึงลองหลายชื่อ)
+FINANCIAL_ROWS = {
+    "revenue": ("income", ["Total Revenue", "Operating Revenue"]),
+    "netIncome": ("income", ["Net Income Common Stockholders", "Net Income", "Net Income From Continuing Operation Net Minority Interest"]),
+    "eps": ("income", ["Diluted EPS", "Basic EPS"]),
+    "totalAssets": ("balance", ["Total Assets"]),
+    "totalLiabilities": ("balance", ["Total Liabilities Net Minority Interest", "Total Liabilities"]),
+    "equity": ("balance", ["Stockholders Equity", "Common Stock Equity", "Total Equity Gross Minority Interest"]),
+    "operatingCashFlow": ("cashflow", ["Operating Cash Flow", "Cash Flow From Continuing Operating Activities"]),
+    "freeCashFlow": ("cashflow", ["Free Cash Flow"]),
 }
 
 
@@ -115,31 +131,130 @@ def load_existing_output(output_path: str) -> dict:
 
 
 def deep_clean(obj):
-    """กรองค่า NaN/Infinity ออกจากข้อมูลทั้งหมด (ตัวเลขเดี่ยว -> None, ในลิสต์ -> ตัดทิ้ง)
-    Yahoo ส่งราคาปิดบางวันมาเป็น NaN ได้ (เช่น วันที่หุ้นไม่มีการซื้อขาย) ถ้าไม่กรอง จะเขียน JSON ไม่ได้"""
+    """แปลงค่า NaN/Infinity ทุกจุดให้เป็น None (= null ใน JSON)
+    Yahoo ส่งตัวเลขบางช่องมาเป็น NaN ได้ ถ้าไม่กรอง จะเขียน JSON ที่ Node อ่านได้ไม่ได้
+    (ไม่ตัดช่องทิ้ง เพราะข้อมูลกราฟ/งบการเงินเก็บเป็นคอลัมน์ ต้องยาวเท่ากันทุกคอลัมน์)"""
     if isinstance(obj, float):
         return None if (math.isnan(obj) or math.isinf(obj)) else obj
     if isinstance(obj, dict):
         return {k: deep_clean(v) for k, v in obj.items()}
     if isinstance(obj, list):
-        return [x for x in (deep_clean(v) for v in obj) if x is not None]
+        return [deep_clean(v) for v in obj]
     return obj
 
 
-def fetch_one(set_ticker: str, name: str) -> dict | None:
+def _num(v, digits=2):
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    if math.isnan(f) or math.isinf(f):
+        return None
+    return round(f, digits)
+
+
+def bars_from_df(df, date_fmt):
+    """แปลงตารางราคาของ yfinance เป็นข้อมูลกราฟแบบคอลัมน์ {t,o,h,l,c,v} (ตัดวันที่ไม่มีราคาปิดทิ้ง)"""
+    out = {"t": [], "o": [], "h": [], "l": [], "c": [], "v": []}
+    if df is None or df.empty:
+        return out
+    for ts, row in df.iterrows():
+        c = _num(row.get("Close"))
+        if c is None or c <= 0:
+            continue
+        o = _num(row.get("Open")) or c
+        h = _num(row.get("High")) or max(o, c)
+        l = _num(row.get("Low")) or min(o, c)
+        vol = row.get("Volume")
+        vol = 0 if vol is None or (isinstance(vol, float) and math.isnan(vol)) else int(vol)
+        out["t"].append(ts.strftime(date_fmt))
+        out["o"].append(o); out["h"].append(max(h, o, c)); out["l"].append(min(l, o, c))
+        out["c"].append(c); out["v"].append(vol)
+    return out
+
+
+def to_weekly(df):
+    """ย่อกราฟรายวันเป็นรายสัปดาห์ (สัปดาห์สิ้นสุดวันศุกร์) ใช้กับกราฟ 3-5 ปี"""
+    if df is None or df.empty:
+        return df
+    df = df.dropna(subset=["Close"]).copy()
+    df["LastDay"] = df.index
+    w = df.resample("W-FRI").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last",
+                                  "Volume": "sum", "LastDay": "last"})
+    w = w.dropna(subset=["Close"])
+    return w.set_index("LastDay")  # ใช้วันทำการสุดท้ายของสัปดาห์เป็นวันที่ของแท่ง
+
+
+def fetch_financials(tk):
+    """ดึงงบการเงินรายปีย้อนหลัง (ปกติ Yahoo ให้ 4 ปี) คืนค่าเป็นคอลัมน์เรียงจากปีเก่าไปปีใหม่"""
+    sources = {}
+    try:
+        sources["income"] = tk.income_stmt
+    except Exception:
+        sources["income"] = None
+    try:
+        sources["balance"] = tk.balance_sheet
+    except Exception:
+        sources["balance"] = None
+    try:
+        sources["cashflow"] = tk.cashflow
+    except Exception:
+        sources["cashflow"] = None
+
+    # รวมปีที่มีในงบใดงบหนึ่ง
+    cols = set()
+    for df in sources.values():
+        if df is not None and not df.empty:
+            cols.update(df.columns)
+    if not cols:
+        return None
+    periods = sorted(cols)[-5:]  # เก็บไม่เกิน 5 ปีล่าสุด
+
+    result = {"periods": [p.strftime("%Y-%m-%d") for p in periods]}
+    has_any = False
+    for key, (src, candidates) in FINANCIAL_ROWS.items():
+        df = sources.get(src)
+        values = [None] * len(periods)
+        if df is not None and not df.empty:
+            for row_name in candidates:
+                if row_name in df.index:
+                    row = df.loc[row_name]
+                    values = [(_num(row[p], 4 if key == "eps" else 0) if p in row.index else None) for p in periods]
+                    if any(v is not None for v in values):
+                        break
+        if any(v is not None for v in values):
+            has_any = True
+        result[key] = values
+    return result if has_any else None
+
+
+def fetch_one(set_ticker: str, name: str, with_fundamentals: bool = False) -> dict | None:
     yahoo_ticker = to_yahoo_ticker(set_ticker)
     try:
         tk = yf.Ticker(yahoo_ticker)
         info = tk.info or {}
 
-        history = {}
-        for label, period in HISTORY_PERIODS.items():
-            hist_df = tk.history(period=period)
-            if not hist_df.empty:
-                history[label] = [round(float(x), 2) for x in hist_df["Close"].tolist()]
+        # ราคาย้อนหลัง 5 ปีรายวันในคำขอเดียว (ราคาจริงตามที่ซื้อขาย ไม่ปรับปันผล; ปรับแตกพาร์แล้ว)
+        # actions=True ทำให้ได้ข้อมูลปันผล/แตกพาร์มาในตารางเดียวกัน ไม่ต้องขอเพิ่ม
+        daily_df = tk.history(period="5y", interval="1d", auto_adjust=False, actions=True)
+        try:
+            intraday_df = tk.history(period="5d", interval=INTRADAY_INTERVAL, auto_adjust=False, actions=False)
+        except Exception:
+            intraday_df = None
 
-        if not history and not info.get("currentPrice"):
-            # ไม่มีข้อมูลเลย น่าจะเป็น ticker ที่ไม่ตรงกับ Yahoo หรือถูกเพิกถอนแล้ว
+        if daily_df is None or daily_df.empty:
+            # ไม่มีข้อมูลราคาเลย น่าจะเป็น ticker ที่ไม่ตรงกับ Yahoo หรือถูกเพิกถอนแล้ว
+            return None
+
+        if intraday_df is not None and not intraday_df.empty and intraday_df.index.tz is not None:
+            intraday_df = intraday_df.tz_convert("Asia/Bangkok")
+        cutoff_daily = daily_df.index.max() - pd.Timedelta(days=DAILY_KEEP_DAYS)
+        chart = {
+            "i": bars_from_df(intraday_df, "%Y-%m-%d %H:%M"),
+            "d": bars_from_df(daily_df[daily_df.index >= cutoff_daily], "%Y-%m-%d"),
+            "w": bars_from_df(to_weekly(daily_df[["Open", "High", "Low", "Close", "Volume"]]), "%Y-%m-%d"),
+        }
+        if len(chart["d"]["c"]) < 2:
             return None
 
         def clean_num(v):
@@ -152,7 +267,9 @@ def fetch_one(set_ticker: str, name: str) -> dict | None:
         # ดึงประวัติการจ่ายปันผลจริง (วันที่ + จำนวนเงินต่อหุ้น) ย้อนหลังสูงสุด 3 ปี
         dividend_history = []
         try:
-            div_series = tk.dividends
+            div_series = daily_df["Dividends"] if "Dividends" in daily_df.columns else None
+            if div_series is not None:
+                div_series = div_series[div_series > 0]
             if div_series is not None and not div_series.empty:
                 cutoff = div_series.index.max() - pd.Timedelta(days=365 * 3)
                 recent = div_series[div_series.index >= cutoff]
@@ -170,7 +287,9 @@ def fetch_one(set_ticker: str, name: str) -> dict | None:
         # เอาไว้ปรับจำนวนหุ้น/ต้นทุนเฉลี่ยของนักเรียนให้ถูกต้องเมื่อเกิดเหตุการณ์นี้จริง
         split_history = []
         try:
-            split_series = tk.splits
+            split_series = daily_df["Stock Splits"] if "Stock Splits" in daily_df.columns else None
+            if split_series is not None:
+                split_series = split_series[split_series > 0]
             if split_series is not None and not split_series.empty:
                 cutoff = split_series.index.max() - pd.Timedelta(days=365)
                 recent = split_series[split_series.index >= cutoff]
@@ -195,7 +314,18 @@ def fetch_one(set_ticker: str, name: str) -> dict | None:
             "pb_ratio": clean_num(info.get("priceToBook")),
             "dividend_yield": clean_num(info.get("dividendYield")),
             "market_cap": clean_num(info.get("marketCap")),
-            "history": history,
+            "previous_close": clean_num(info.get("regularMarketPreviousClose") or info.get("previousClose")),
+            "chart": chart,
+            # ข้อมูลบริษัท (ภาษาอังกฤษจาก Yahoo ใช้เป็นข้อมูลสำรอง ถ้ายังไม่มีคำอธิบายภาษาไทย)
+            "profile": {
+                "summary_en": info.get("longBusinessSummary") or None,
+                "website": info.get("website") or None,
+                "employees": info.get("fullTimeEmployees") or None,
+                "industry": info.get("industry") or None,
+                "currency": info.get("financialCurrency") or info.get("currency") or None,
+            },
+            # งบการเงินดึงเฉพาะรอบที่สั่ง --fundamentals (วันละครั้งพอ เพราะงบเปลี่ยนแค่ไตรมาสละครั้ง)
+            "financials": fetch_financials(tk) if with_fundamentals else None,
             "dividend_history": dividend_history,
             "split_history": split_history,
             "fetched_at": time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -210,6 +340,8 @@ def main():
     parser.add_argument("--input", default=None, help="ไฟล์ CSV รายชื่อบริษัทของตัวเอง (ticker,name) ถ้าไม่ระบุจะดึงอัตโนมัติจาก financedatabase")
     parser.add_argument("--output", default="set_data.json", help="ไฟล์ JSON ผลลัพธ์")
     parser.add_argument("--limit", type=int, default=None, help="จำกัดจำนวนบริษัทสำหรับทดสอบ")
+    parser.add_argument("--fundamentals", action="store_true",
+                        help="ดึงงบการเงินรายปีย้อนหลังด้วย (ช้าลง ใช้แค่วันละรอบ)")
     args = parser.parse_args()
 
     if args.input:
@@ -231,7 +363,7 @@ def main():
             continue  # ข้ามตัวที่ดึงไปแล้ว (resumable)
 
         print(f"[{i}/{total}] กำลังดึง {ticker} ...")
-        data = fetch_one(ticker, company["name"])
+        data = fetch_one(ticker, company["name"], with_fundamentals=args.fundamentals)
         if data:
             results[ticker] = data
             # เซฟทุกครั้งที่ได้ข้อมูลใหม่ กันข้อมูลหายถ้าสคริปต์ถูกหยุดกลางทาง

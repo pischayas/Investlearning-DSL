@@ -21,16 +21,40 @@ const { takeAllSnapshots } = require("./stats");
 
 const DATA_FILE = path.join(__dirname, "set_data.json");
 
+// profile_json / financials_json ใช้ COALESCE: ถ้ารอบนี้ไม่ได้ดึงมา (ค่าเป็น null) ให้เก็บของเดิมไว้
+// (งบการเงินดึงแค่วันละรอบ รอบอื่นจะส่ง null มา ห้ามลบของเดิมทิ้ง)
 const UPSERT_SQL = `
-  INSERT INTO stocks (ticker, name, price, sector, pe_ratio, pb_ratio, dividend_yield, market_cap, history_json, status, missed_count, updated_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', 0, datetime('now'))
+  INSERT INTO stocks (ticker, name, price, sector, pe_ratio, pb_ratio, dividend_yield, market_cap, history_json,
+                      chart_json, prev_close, profile_json, financials_json, status, missed_count, updated_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', 0, datetime('now'))
   ON CONFLICT(ticker) DO UPDATE SET
     name = excluded.name, price = excluded.price, sector = excluded.sector,
     pe_ratio = excluded.pe_ratio, pb_ratio = excluded.pb_ratio,
     dividend_yield = excluded.dividend_yield, market_cap = excluded.market_cap,
-    history_json = excluded.history_json, status = 'active', missed_count = 0,
+    history_json = excluded.history_json,
+    chart_json = COALESCE(excluded.chart_json, stocks.chart_json),
+    prev_close = COALESCE(excluded.prev_close, stocks.prev_close),
+    profile_json = COALESCE(excluded.profile_json, stocks.profile_json),
+    financials_json = COALESCE(excluded.financials_json, stocks.financials_json),
+    status = 'active', missed_count = 0,
     updated_at = excluded.updated_at
 `;
+
+// ราคาปิดรายวันของ 1 เดือนล่าสุด ใช้แสดง % เปลี่ยนแปลงในหน้ารายชื่อหุ้น (ส่งไปทีเดียวทุกตัว จึงเก็บแค่สั้นๆ)
+// กราฟละเอียดเก็บแยกใน chart_json โหลดเฉพาะตอนเปิดหน้ารายละเอียดหุ้น
+function buildListHistory(chart, legacy) {
+  if (chart && chart.d && Array.isArray(chart.d.c) && chart.d.c.length >= 2) {
+    return { "1M": chart.d.c.slice(-22) };
+  }
+  const h1m = (legacy && legacy["1mo"]) || [];
+  return { "1M": h1m };
+}
+
+function jsonOrNull(v) {
+  if (v == null) return null;
+  if (typeof v === "object" && Object.keys(v).length === 0) return null;
+  return JSON.stringify(v);
+}
 
 const DIVIDEND_UPSERT_SQL = `
   INSERT INTO dividends (ticker, pay_date, amount_per_share)
@@ -69,18 +93,12 @@ async function seedFromRealData() {
 
   for (const ticker of Object.keys(raw)) {
     const r = raw[ticker];
-    const h1m = (r.history && r.history["1mo"]) || [];
-    const h6m = (r.history && r.history["6mo"]) || [];
-    const h1y = (r.history && r.history["1y"]) || [];
-    if (h1m.length < 2 && h6m.length < 2 && h1y.length < 2) continue;
+    const chart = r.chart || null;
+    const listHistory = buildListHistory(chart, r.history);
+    const closes = listHistory["1M"];
+    if (closes.length < 2) continue;
 
-    const price = r.current_price || h1m[h1m.length - 1] || h6m[h6m.length - 1] || h1y[h1y.length - 1];
-    const history = {
-      "1D": h1m.slice(-10).length >= 2 ? h1m.slice(-10) : h1m,
-      "1M": h1m,
-      "6M": h6m,
-      "1Y": h1y
-    };
+    const price = r.current_price || closes[closes.length - 1];
 
     await db.run(UPSERT_SQL, [
       ticker,
@@ -91,7 +109,11 @@ async function seedFromRealData() {
       r.pb_ratio ?? null,
       r.dividend_yield ?? null,
       r.market_cap ?? null,
-      JSON.stringify(history)
+      JSON.stringify(listHistory),
+      jsonOrNull(chart),
+      r.previous_close ?? null,
+      jsonOrNull(r.profile),
+      jsonOrNull(r.financials)
     ]);
     count++;
     fetchedTickers.push(ticker);
@@ -118,15 +140,57 @@ async function seedMockData() {
     ADVANC: { name: "แอดวานซ์",       price: 282.00, sector: "Communication",   pe: 18.3, pb: 8.6, div: 0.035, cap: 780000000000, divAmt: 4.85 }
   };
 
-  function randomWalk(base, n, vol) {
-    let v = base * (1 - vol * n * 0.3);
-    const arr = [];
-    for (let i = 0; i < n - 1; i++) {
-      v = v * (1 + (Math.random() - 0.48) * vol);
-      arr.push(Math.round(Math.max(v, base * 0.5) * 100) / 100);
+  // กราฟจำลองแบบมีวันที่ (ระหว่างวัน/รายวัน/รายสัปดาห์) โครงสร้างเดียวกับข้อมูลจริง
+  function bars(dates, endPrice, vol) {
+    const n = dates.length;
+    const c = new Array(n);
+    c[n - 1] = endPrice;
+    for (let i = n - 2; i >= 0; i--) c[i] = Math.max(endPrice * 0.3, c[i + 1] / (1 + (Math.random() - 0.5) * vol));
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const out = { t: dates, o: [], h: [], l: [], c: [], v: [] };
+    for (let i = 0; i < n; i++) {
+      const close = r2(c[i]);
+      const open = r2(i > 0 ? c[i - 1] : c[i]);
+      out.o.push(open); out.c.push(close);
+      out.h.push(r2(Math.max(open, close) * (1 + Math.random() * vol / 3)));
+      out.l.push(r2(Math.min(open, close) * (1 - Math.random() * vol / 3)));
+      out.v.push(Math.round(1e5 + Math.random() * 5e6));
     }
-    arr.push(base);
-    return arr;
+    return out;
+  }
+  function mockChart(price) {
+    const iso = (d) => d.toISOString().slice(0, 10);
+    const days = [];
+    const d = new Date();
+    while (days.length < 280) { if (d.getDay() !== 0 && d.getDay() !== 6) days.unshift(iso(d)); d.setDate(d.getDate() - 1); }
+    const weeks = [];
+    const w = new Date();
+    while (weeks.length < 260) { weeks.unshift(iso(w)); w.setDate(w.getDate() - 7); }
+    const slots = [];
+    const pad = (x) => String(x).padStart(2, "0");
+    days.slice(-5).forEach((day) => {
+      for (let m = 10 * 60; m <= 16 * 60 + 15; m += 15) {
+        if (m > 12 * 60 + 30 && m < 14 * 60 + 30) continue; // พักเที่ยง
+        slots.push(day + " " + pad(Math.floor(m / 60)) + ":" + pad(m % 60));
+      }
+    });
+    return { i: bars(slots, price, 0.004), d: bars(days, price, 0.02), w: bars(weeks, price, 0.05) };
+  }
+  function mockFinancials(cap) {
+    const base = cap / 10;
+    const years = [2022, 2023, 2024, 2025];
+    const g = years.map((_, i) => 1 + i * 0.06 + (Math.random() - 0.5) * 0.05);
+    return {
+      periods: years.map((y) => y + "-12-31"),
+      revenue: g.map((x) => Math.round(base * x)),
+      netIncome: g.map((x) => Math.round(base * 0.09 * x * (0.8 + Math.random() * 0.4))),
+      eps: g.map((x) => Math.round(2.5 * x * 100) / 100),
+      totalAssets: g.map((x) => Math.round(base * 1.8 * x)),
+      totalLiabilities: g.map((x) => Math.round(base * 0.9 * x)),
+      equity: g.map((x) => Math.round(base * 0.9 * x)),
+      operatingCashFlow: g.map((x) => Math.round(base * 0.14 * x)),
+      freeCashFlow: g.map((x) => Math.round(base * 0.06 * x))
+    };
   }
 
   // สร้างวันจ่ายปันผลจำลอง: จ่ายปีละ 2 ครั้ง ย้อนหลัง 2 ปี บวกอีก 1 ครั้งที่ "เพิ่งจ่ายไปเมื่อวาน"
@@ -148,13 +212,12 @@ async function seedMockData() {
 
   for (const ticker of Object.keys(MOCK)) {
     const s = MOCK[ticker];
-    const history = {
-      "1D": randomWalk(s.price, 12, 0.004),
-      "1M": randomWalk(s.price, 20, 0.012),
-      "6M": randomWalk(s.price, 26, 0.02),
-      "1Y": randomWalk(s.price, 30, 0.03)
-    };
-    await db.run(UPSERT_SQL, [ticker, s.name, s.price, s.sector, s.pe, s.pb, s.div, s.cap, JSON.stringify(history)]);
+    const chart = mockChart(s.price);
+    const history = buildListHistory(chart);
+    const prevClose = chart.d.c[chart.d.c.length - 2];
+    const profile = { summary_en: s.name + " (mock company for testing).", website: null, employees: null, industry: s.sector, currency: "THB" };
+    await db.run(UPSERT_SQL, [ticker, s.name, s.price, s.sector, s.pe, s.pb, s.div, s.cap, JSON.stringify(history),
+      JSON.stringify(chart), prevClose, JSON.stringify(profile), JSON.stringify(mockFinancials(s.cap))]);
 
     const dividendHistory = mockDividendDates().map((date) => ({ date, amount: s.divAmt }));
     await saveDividendHistory(ticker, dividendHistory);
