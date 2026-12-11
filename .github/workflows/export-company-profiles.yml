@@ -1,0 +1,26 @@
+# ส่งออกข้อมูลบริษัทจากฐานข้อมูล (ใช้ตอนเขียนคำอธิบายภาษาไทยเพิ่ม) — กดรันเองจากแท็บ Actions เท่านั้น
+name: Export Company Profiles
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - name: Export from Turso
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: node tools/export_profiles.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: profiles-export
+          path: profiles_export.json
+          retention-days: 7
