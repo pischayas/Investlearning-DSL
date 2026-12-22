@@ -17,7 +17,9 @@ const db = require("./db");
 const { distributePendingDividends } = require("./pay_dividends");
 const { applyPendingSplits } = require("./apply_splits");
 const { markFetchedTickers, liquidateDelistedHoldings } = require("./handle_delisting");
-const { takeAllSnapshots } = require("./stats");
+const { takeAllSnapshots, setSetting } = require("./stats");
+const { computeStats } = require("./stock_stats");
+const INDEX_FILE = path.join(__dirname, "set_index.json");
 
 const DATA_FILE = path.join(__dirname, "set_data.json");
 
@@ -25,8 +27,8 @@ const DATA_FILE = path.join(__dirname, "set_data.json");
 // (งบการเงินดึงแค่วันละรอบ รอบอื่นจะส่ง null มา ห้ามลบของเดิมทิ้ง)
 const UPSERT_SQL = `
   INSERT INTO stocks (ticker, name, price, sector, pe_ratio, pb_ratio, dividend_yield, market_cap, history_json,
-                      chart_json, prev_close, profile_json, financials_json, status, missed_count, updated_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', 0, datetime('now'))
+                      chart_json, prev_close, profile_json, financials_json, stats_json, status, missed_count, updated_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', 0, datetime('now'))
   ON CONFLICT(ticker) DO UPDATE SET
     name = excluded.name, price = excluded.price, sector = excluded.sector,
     pe_ratio = excluded.pe_ratio, pb_ratio = excluded.pb_ratio,
@@ -36,6 +38,7 @@ const UPSERT_SQL = `
     prev_close = COALESCE(excluded.prev_close, stocks.prev_close),
     profile_json = COALESCE(excluded.profile_json, stocks.profile_json),
     financials_json = COALESCE(excluded.financials_json, stocks.financials_json),
+    stats_json = excluded.stats_json,
     status = 'active', missed_count = 0,
     updated_at = excluded.updated_at
 `;
@@ -48,6 +51,28 @@ function buildListHistory(chart, legacy) {
   }
   const h1m = (legacy && legacy["1mo"]) || [];
   return { "1M": h1m };
+}
+
+// รอบที่ไม่ได้ดึงงบการเงิน ให้ใช้งบเดิมในฐานข้อมูลคำนวณ ROE/D/E แทน
+async function existingFinancials(ticker) {
+  const row = await db.get("SELECT financials_json FROM stocks WHERE ticker = ?", [ticker]);
+  if (!row || !row.financials_json) return null;
+  try { return JSON.parse(row.financials_json); } catch (e) { return null; }
+}
+
+// ดัชนี SET (ใช้เปรียบเทียบผลตอบแทนพอร์ตกับตลาด) เก็บใน settings key = index_SET
+async function importIndex() {
+  if (!fs.existsSync(INDEX_FILE)) return false;
+  try {
+    const idx = JSON.parse(fs.readFileSync(INDEX_FILE, "utf-8"));
+    if (!idx || !Array.isArray(idx.t) || idx.t.length < 2) return false;
+    await setSetting("index_SET", JSON.stringify(idx));
+    console.log(`บันทึกดัชนี SET ${idx.t.length} วัน (ล่าสุด ${idx.t[idx.t.length - 1]} = ${idx.c[idx.c.length - 1]})`);
+    return true;
+  } catch (e) {
+    console.error("อ่าน set_index.json ไม่สำเร็จ:", e.message);
+    return false;
+  }
 }
 
 function jsonOrNull(v) {
@@ -113,7 +138,8 @@ async function seedFromRealData() {
       jsonOrNull(chart),
       r.previous_close ?? null,
       jsonOrNull(r.profile),
-      jsonOrNull(r.financials)
+      jsonOrNull(r.financials),
+      JSON.stringify(computeStats(chart, r.financials || (await existingFinancials(ticker)), price, r.previous_close))
     ]);
     count++;
     fetchedTickers.push(ticker);
@@ -132,13 +158,35 @@ async function seedFromRealData() {
 }
 
 async function seedMockData() {
+  // dividend yield เป็น "เปอร์เซ็นต์" แบบเดียวกับ Yahoo (เช่น 4.2 = 4.2%)
   const MOCK = {
-    PTT:    { name: "ปตท.",           price: 34.50, sector: "Energy",           pe: 8.4,  pb: 0.9, div: 0.042, cap: 980000000000, divAmt: 1.20 },
-    AOT:    { name: "ท่าอากาศยานไทย", price: 66.00, sector: "Industrials",      pe: 32.1, pb: 5.2, div: 0.012, cap: 950000000000, divAmt: 0.40 },
-    KBANK:  { name: "กสิกรไทย",       price: 143.00, sector: "Financials",      pe: 7.8,  pb: 0.7, div: 0.048, cap: 340000000000, divAmt: 3.50 },
-    CPALL:  { name: "ซีพี ออลล์",     price: 58.25, sector: "Consumer Staples", pe: 24.6, pb: 4.1, div: 0.021, cap: 630000000000, divAmt: 0.65 },
-    ADVANC: { name: "แอดวานซ์",       price: 282.00, sector: "Communication",   pe: 18.3, pb: 8.6, div: 0.035, cap: 780000000000, divAmt: 4.85 }
+    PTT:    { name: "PTT Public Company Limited", price: 34.50, sector: "Energy", pe: 8.4, pb: 0.9, div: 4.2, cap: 980e9, divAmt: 1.20 },
+    PTTEP:  { name: "PTT Exploration and Production", price: 128.0, sector: "Energy", pe: 6.9, pb: 1.0, div: 6.5, cap: 510e9, divAmt: 4.25 },
+    TOP:    { name: "Thai Oil Public Company Limited", price: 42.0, sector: "Energy", pe: 11.2, pb: 0.6, div: 3.1, cap: 94e9, divAmt: 1.00 },
+    AOT:    { name: "Airports of Thailand", price: 66.00, sector: "Industrials", pe: 32.1, pb: 5.2, div: 1.2, cap: 950e9, divAmt: 0.40 },
+    BEM:    { name: "Bangkok Expressway and Metro", price: 7.9, sector: "Industrials", pe: 28.0, pb: 3.0, div: 2.2, cap: 120e9, divAmt: 0.17 },
+    KBANK:  { name: "Kasikornbank", price: 143.00, sector: "Financial Services", pe: 7.8, pb: 0.7, div: 4.8, cap: 340e9, divAmt: 3.50 },
+    SCB:    { name: "SCB X Public Company Limited", price: 118.0, sector: "Financial Services", pe: 9.1, pb: 0.8, div: 7.1, cap: 397e9, divAmt: 4.20 },
+    KTC:    { name: "Krungthai Card", price: 44.0, sector: "Financial Services", pe: 16.4, pb: 3.2, div: 3.0, cap: 113e9, divAmt: 0.65 },
+    CPALL:  { name: "CP ALL Public Company Limited", price: 58.25, sector: "Consumer Defensive", pe: 24.6, pb: 4.1, div: 2.1, cap: 630e9, divAmt: 0.65 },
+    CPF:    { name: "Charoen Pokphand Foods", price: 22.4, sector: "Consumer Defensive", pe: 10.5, pb: 0.8, div: 3.5, cap: 190e9, divAmt: 0.40 },
+    TU:     { name: "Thai Union Group", price: 13.2, sector: "Consumer Defensive", pe: 12.8, pb: 1.0, div: 5.0, cap: 60e9, divAmt: 0.33 },
+    ADVANC: { name: "Advanced Info Service", price: 282.00, sector: "Communication Services", pe: 18.3, pb: 8.6, div: 3.5, cap: 780e9, divAmt: 4.85 },
+    TRUE:   { name: "True Corporation", price: 11.5, sector: "Communication Services", pe: null, pb: 2.4, div: null, cap: 400e9, divAmt: 0 },
+    DELTA:  { name: "Delta Electronics (Thailand)", price: 152.0, sector: "Technology", pe: 85.0, pb: 18.0, div: 0.3, cap: 1890e9, divAmt: 0.40 },
+    HANA:   { name: "Hana Microelectronics", price: 24.6, sector: "Technology", pe: 20.0, pb: 0.9, div: 2.0, cap: 20e9, divAmt: 0.50 },
+    BDMS:   { name: "Bangkok Dusit Medical Services", price: 25.75, sector: "Healthcare", pe: 25.0, pb: 4.0, div: 2.9, cap: 410e9, divAmt: 0.40 },
+    BH:     { name: "Bumrungrad Hospital", price: 190.0, sector: "Healthcare", pe: 21.0, pb: 5.5, div: 2.6, cap: 150e9, divAmt: 2.40 },
+    CPN:    { name: "Central Pattana", price: 58.0, sector: "Real Estate", pe: 15.0, pb: 2.0, div: 2.9, cap: 260e9, divAmt: 1.10 },
+    SPALI:  { name: "Supalai", price: 17.8, sector: "Real Estate", pe: 6.5, pb: 0.8, div: 6.2, cap: 35e9, divAmt: 0.55 },
+    SCC:    { name: "Siam Cement", price: 215.0, sector: "Basic Materials", pe: 30.0, pb: 0.6, div: 2.3, cap: 258e9, divAmt: 2.50 },
+    IVL:    { name: "Indorama Ventures", price: 22.0, sector: "Basic Materials", pe: null, pb: 0.7, div: 1.6, cap: 124e9, divAmt: 0.18 },
+    GULF:   { name: "Gulf Development", price: 47.0, sector: "Utilities", pe: 30.0, pb: 2.8, div: 1.8, cap: 690e9, divAmt: 0.44 },
+    EGCO:   { name: "Electricity Generating", price: 115.0, sector: "Utilities", pe: 9.0, pb: 0.5, div: 5.6, cap: 60e9, divAmt: 3.25 },
+    CRC:    { name: "Central Retail Corporation", price: 29.0, sector: "Consumer Cyclical", pe: 20.0, pb: 2.4, div: 2.2, cap: 175e9, divAmt: 0.33 },
+    MINT:   { name: "Minor International", price: 26.5, sector: "Consumer Cyclical", pe: 23.0, pb: 2.0, div: 1.5, cap: 150e9, divAmt: 0.25 }
   };
+
 
   // กราฟจำลองแบบมีวันที่ (ระหว่างวัน/รายวัน/รายสัปดาห์) โครงสร้างเดียวกับข้อมูลจริง
   function bars(dates, endPrice, vol) {
@@ -216,12 +264,19 @@ async function seedMockData() {
     const history = buildListHistory(chart);
     const prevClose = chart.d.c[chart.d.c.length - 2];
     const profile = { summary_en: s.name + " (mock company for testing).", website: null, employees: null, industry: s.sector, currency: "THB" };
+    const fin = mockFinancials(s.cap);
     await db.run(UPSERT_SQL, [ticker, s.name, s.price, s.sector, s.pe, s.pb, s.div, s.cap, JSON.stringify(history),
-      JSON.stringify(chart), prevClose, JSON.stringify(profile), JSON.stringify(mockFinancials(s.cap))]);
+      JSON.stringify(chart), prevClose, JSON.stringify(profile), JSON.stringify(fin),
+      JSON.stringify(computeStats(chart, fin, s.price, prevClose))]);
 
-    const dividendHistory = mockDividendDates().map((date) => ({ date, amount: s.divAmt }));
-    await saveDividendHistory(ticker, dividendHistory);
+    if (s.divAmt) {
+      const dividendHistory = mockDividendDates().map((date) => ({ date, amount: s.divAmt }));
+      await saveDividendHistory(ticker, dividendHistory);
+    }
   }
+  // ดัชนี SET จำลอง
+  const idxChart = mockChart(1350).d;
+  await setSetting("index_SET", JSON.stringify({ t: idxChart.t, c: idxChart.c }));
   console.log(`ไม่พบ set_data.json — สร้างข้อมูลจำลอง ${Object.keys(MOCK).length} บริษัทแทน (พร้อมปันผลจำลอง ใช้ทดสอบระบบได้)`);
   return Object.keys(MOCK);
 }
@@ -229,7 +284,7 @@ async function seedMockData() {
 // ถ้ารอบนี้ดึงข้อมูลสำเร็จน้อยกว่า 80% ของหุ้นที่มีอยู่ในระบบ ถือว่าการดึงข้อมูลมีปัญหา (เช่น Yahoo บล็อกชั่วคราว)
 // จะไม่ตัดสินว่าหุ้นตัวไหนถูกเพิกถอน เพื่อไม่ให้ล้างพอร์ตนักเรียนผิดพลาด
 const MIN_FETCH_RATIO = 0.8;
-const MOCK_MODE_MAX_STOCKS = 5; // ถ้ามีหุ้นในระบบเกินนี้ แปลว่าเป็นข้อมูลจริงแล้ว ห้ามเอาข้อมูลจำลองไปทับ
+const MOCK_MODE_MAX_STOCKS = 30; // ถ้ามีหุ้นในระบบเกินนี้ แปลว่าเป็นข้อมูลจริงแล้ว ห้ามเอาข้อมูลจำลองไปทับ
 
 async function main() {
   await db.init();
@@ -240,6 +295,7 @@ async function main() {
   let fetchedTickers;
   if (fs.existsSync(DATA_FILE)) {
     fetchedTickers = await seedFromRealData();
+    await importIndex();
   } else {
     if (previousActive > MOCK_MODE_MAX_STOCKS) {
       console.error("ไม่พบ set_data.json แต่ในระบบมีข้อมูลหุ้นจริงอยู่แล้ว (" + previousActive + " ตัว)");

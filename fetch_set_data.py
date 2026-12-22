@@ -335,6 +335,28 @@ def fetch_one(set_ticker: str, name: str, with_fundamentals: bool = False) -> di
         return None
 
 
+def save_output(path, results):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(deep_clean(results), f, ensure_ascii=False, allow_nan=False)
+
+
+def fetch_index(path):
+    """ดึงดัชนี SET (^SET.BK) รายวันย้อนหลัง 5 ปี ใช้เปรียบเทียบผลตอบแทนพอร์ตนักเรียนกับตลาด"""
+    try:
+        df = yf.Ticker("^SET.BK").history(period="5y", interval="1d", auto_adjust=False)
+        df = df.dropna(subset=["Close"])
+        if df.empty:
+            print("ดึงดัชนี SET ไม่ได้ (ข้อมูลว่าง)")
+            return
+        out = {"t": [ts.strftime("%Y-%m-%d") for ts in df.index],
+               "c": [round(float(x), 2) for x in df["Close"].tolist()]}
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(out, f, allow_nan=False)
+        print(f"ดึงดัชนี SET {len(out['t'])} วัน -> {path}")
+    except Exception as e:  # ดัชนีเป็นข้อมูลเสริม ดึงไม่ได้ก็ไม่ต้องหยุดทั้งรอบ
+        print(f"ดึงดัชนี SET ไม่สำเร็จ: {e}")
+
+
 def main():
     parser = argparse.ArgumentParser(description="ดึงข้อมูลหุ้น SET ทุกบริษัทผ่าน yfinance")
     parser.add_argument("--input", default=None, help="ไฟล์ CSV รายชื่อบริษัทของตัวเอง (ticker,name) ถ้าไม่ระบุจะดึงอัตโนมัติจาก financedatabase")
@@ -366,11 +388,14 @@ def main():
         data = fetch_one(ticker, company["name"], with_fundamentals=args.fundamentals)
         if data:
             results[ticker] = data
-            # เซฟทุกครั้งที่ได้ข้อมูลใหม่ กันข้อมูลหายถ้าสคริปต์ถูกหยุดกลางทาง
-            with open(args.output, "w", encoding="utf-8") as f:
-                json.dump(deep_clean(results), f, ensure_ascii=False, indent=2, allow_nan=False)
+            # เซฟทุก 25 บริษัท กันข้อมูลหายถ้าสคริปต์ถูกหยุดกลางทาง (เซฟทุกตัวทำให้ช้าเพราะไฟล์ใหญ่หลายสิบ MB)
+            if len(results) % 25 == 0:
+                save_output(args.output, results)
 
         time.sleep(SLEEP_SECONDS)
+
+    save_output(args.output, results)
+    fetch_index(os.path.join(os.path.dirname(os.path.abspath(args.output)), "set_index.json"))
 
     print(f"\nเสร็จสิ้น ดึงข้อมูลได้ {len(results)}/{total} บริษัท -> บันทึกที่ {args.output}")
 

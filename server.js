@@ -8,6 +8,7 @@ const fs = require("fs");
 const db = require("./db");
 const { hashPassword, verifyPassword, generateTempPassword, generateToken } = require("./auth");
 const stats = require("./stats");
+const market = require("./market");
 
 const app = express();
 app.use(express.json());
@@ -124,18 +125,41 @@ function safeJson(text) {
 
 app.get("/api/stocks", wrap(async (req, res) => {
   const rows = await db.all("SELECT ticker, name, price, sector, pe_ratio, pb_ratio, dividend_yield, market_cap, history_json FROM stocks WHERE status = 'active' ORDER BY ticker", []);
-  res.json(rows.map(r => ({
-    ticker: r.ticker,
-    name: r.name,
-    price: r.price,
-    sector: r.sector,
-    peRatio: r.pe_ratio,
-    pbRatio: r.pb_ratio,
-    dividendYield: r.dividend_yield,
-    marketCap: r.market_cap,
-    nameTh: PROFILES_TH[r.ticker] ? PROFILES_TH[r.ticker].name_th : null,
-    history: JSON.parse(r.history_json || "{}")
-  })));
+  const m = await market.loadMarket();
+  res.json(rows.map(r => {
+    const st = (m.byTicker[r.ticker] || {}).stats || {};
+    return {
+      ticker: r.ticker,
+      name: r.name,
+      price: r.price,
+      sector: r.sector,
+      peRatio: r.pe_ratio,
+      pbRatio: r.pb_ratio,
+      dividendYield: r.dividend_yield != null ? Math.round(r.dividend_yield * m.dyFactor * 100) / 100 : null, // หน่วยเป็น %
+      marketCap: r.market_cap,
+      changePct: st.changePct != null ? st.changePct : null,   // เปลี่ยนแปลงวันนี้ เทียบราคาปิดวันก่อน
+      turnover: st.turnover != null ? st.turnover : null,
+      nameTh: PROFILES_TH[r.ticker] ? PROFILES_TH[r.ticker].name_th : null,
+      history: JSON.parse(r.history_json || "{}")
+    };
+  }));
+}));
+
+// ---------- ข้อมูลเพื่อการเรียนรู้ ----------
+app.get("/api/market-overview", wrap(async (req, res) => {
+  res.json(await market.buildMarketOverview());
+}));
+
+app.get("/api/stocks/:ticker/health", wrap(async (req, res) => {
+  const h = await market.buildHealth(req.params.ticker.toUpperCase());
+  if (!h) return res.status(404).json({ error: "ไม่พบหุ้นนี้" });
+  res.json(h);
+}));
+
+app.get("/api/portfolio/analysis", auth, wrap(async (req, res) => {
+  const a = await market.buildPortfolioAnalysis(req.user.student_id);
+  if (!a) return res.status(404).json({ error: "ไม่พบข้อมูลพอร์ต" });
+  res.json(a);
 }));
 
 app.get("/api/stocks/:ticker", wrap(async (req, res) => {
@@ -153,7 +177,7 @@ app.get("/api/stocks/:ticker", wrap(async (req, res) => {
     sector: r.sector,
     peRatio: r.pe_ratio,
     pbRatio: r.pb_ratio,
-    dividendYield: r.dividend_yield,
+    dividendYield: r.dividend_yield != null ? Math.round(r.dividend_yield * (await market.loadMarket()).dyFactor * 100) / 100 : null,
     marketCap: r.market_cap,
     status: r.status,
     buyPrice: Math.round(r.price * (1 + SPREAD_RATE / 2) * 100) / 100,
@@ -447,6 +471,8 @@ app.get("/api/teacher/students/:id/transactions", auth, requireTeacher, wrap(asy
 async function start() {
   await db.init();
   await seedFirstTeacher();
+  // คำนวณสถิติหุ้นที่ยังไม่มี (ครั้งแรกหลังอัปเดตระบบ) ทำเบื้องหลัง ไม่บล็อกการเปิดเว็บ
+  market.backfillStats().catch((e) => console.error("backfillStats:", e.message));
   app.listen(PORT, () => {
     console.log(`InvestLearn server กำลังทำงานที่ http://localhost:${PORT}`);
     console.log(`ฐานข้อมูล: ${process.env.TURSO_DATABASE_URL ? "Turso (ออนไลน์)" : "ไฟล์ในเครื่อง (investlearn.db)"}`);

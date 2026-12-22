@@ -4,247 +4,418 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>InvestLearn</title>
+<meta name="theme-color" content="#0a0f1f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+  /* ===================== InvestLearn — ธีมเกม (โหมดมืด) ===================== */
   :root {
-    --bg: #0e1013; --card: #171a1f; --card-alt: #1e2229; --border: #2a2e37;
-    --text-primary: #eef0f3; --text-secondary: #9aa1ad; --text-muted: #676e7a;
-    --accent: #34d399; --accent-bg: rgba(52,211,153,0.14); --accent-text: #4ade9f;
-    --danger: #f87171; --danger-bg: rgba(248,113,113,0.14);
-    --amber: #fbbf24; --amber-bg: rgba(251,191,36,0.14);
-    --shadow: 0 8px 24px rgba(0,0,0,0.35);
+    --bg: #0a0f1f; --bg2: #0f1630; --card: #151d38; --card-alt: #1c2647; --card-hi: #232f57; --border: #2b3866;
+    --text-primary: #f3f5ff; --text-secondary: #aab3d6; --text-muted: #7079a3;
+    --accent: #2ee59d; --accent-dark: #17a86f; --accent-bg: rgba(46,229,157,0.14); --accent-text: #52f0b0;
+    --danger: #ff5c7a; --danger-dark: #c93553; --danger-bg: rgba(255,92,122,0.14);
+    --amber: #ffc94a; --amber-dark: #c9921a; --amber-bg: rgba(255,201,74,0.14);
+    --violet: #7c5cff; --violet-2: #b46cff; --violet-dark: #4b33c7; --violet-bg: rgba(124,92,255,0.16);
+    --cyan: #3dd5ff; --cyan-bg: rgba(61,213,255,0.14);
+    --shadow: 0 10px 30px rgba(0,0,0,0.45);
+    --font-head: "Mitr", "Noto Sans Thai", sans-serif;
+    --font-body: "Noto Sans Thai", "Mitr", -apple-system, "Segoe UI", sans-serif;
+    --nav-h: 68px;
   }
-  * { box-sizing: border-box; }
-  *, *::before, *::after { transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .12s ease; }
-  body { margin: 0; background: var(--bg); color: var(--text-primary); font-family: -apple-system,"Noto Sans Thai","Segoe UI",sans-serif; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; color: var(--text-primary); font-family: var(--font-body); font-size: 14px;
+    background:
+      radial-gradient(900px 500px at 10% -10%, rgba(124,92,255,0.22), transparent 60%),
+      radial-gradient(700px 500px at 110% 10%, rgba(61,213,255,0.14), transparent 60%),
+      radial-gradient(800px 600px at 50% 120%, rgba(46,229,157,0.10), transparent 60%),
+      var(--bg);
+    background-attachment: fixed; min-height: 100vh;
+  }
+  button, input, select, textarea { font-family: inherit; }
+  .num, .t, .p, .v, .price, .lb-return, .f-price { font-variant-numeric: tabular-nums; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .fade-in { animation: fadeIn .28s ease both; }
-  .spinner { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid var(--border); border-top-color: var(--accent); animation: spin .7s linear infinite; margin: 30px auto; }
-  .app-shell { max-width: 420px; margin: 0 auto; min-height: 100vh; background: var(--card); padding-bottom: 30px; box-shadow: var(--shadow); }
-  .center-pad { padding: 40px 24px; }
-  .logo-mark { width: 52px; height: 52px; border-radius: 16px; background: var(--accent-bg); color: var(--accent-text); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; margin: 0 auto 12px; }
-  h1 { font-size: 17px; font-weight: 600; text-align: center; margin: 0 0 4px; }
-  .subtitle { text-align: center; font-size: 12.5px; color: var(--text-muted); margin: 0 0 24px; }
-  label { display: block; font-size: 12px; color: var(--text-secondary); margin: 14px 0 5px; }
-  input[type=text], input[type=password], input[type=number], textarea {
-    width: 100%; border: 0.5px solid var(--border); border-radius: 10px; padding: 10px 12px;
-    font-size: 13.5px; background: var(--bg); color: var(--text-primary); font-family: inherit;
-  }
-  input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, textarea:focus {
-    outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg);
-  }
-  textarea { resize: none; height: 60px; }
-  .btn { display: block; width: 100%; text-align: center; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 600; margin-top: 12px; border: none; cursor: pointer; font-family: inherit; }
-  .btn:active { transform: scale(0.97); }
-  .btn-primary { background: var(--accent); color: #06261c; box-shadow: 0 4px 14px rgba(52,211,153,0.25); }
-  .btn-primary:hover { filter: brightness(1.08); }
-  .btn-secondary { background: transparent; border: 0.5px solid var(--border); color: var(--text-primary); }
-  .btn-secondary:hover { background: var(--card-alt); }
-  .btn-sell { background: var(--danger); color: #fff; }
-  .error-text { font-size: 12px; color: var(--danger); margin-top: 6px; }
-  .hint-text { font-size: 11px; color: var(--text-muted); margin-top: 8px; line-height: 1.5; }
+  @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes shine { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+  @keyframes growW { from { width: 0; } }
+  @keyframes pulseGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(124,92,255,.45); } 50% { box-shadow: 0 0 0 8px rgba(124,92,255,0); } }
+  .fade-in { animation: fadeIn .32s cubic-bezier(.2,.8,.2,1) both; }
+  .pop-in { animation: pop .4s cubic-bezier(.2,.9,.3,1.3) both; }
+  .spinner { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--border); border-top-color: var(--violet); animation: spin .7s linear infinite; margin: 30px auto; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  .app-shell { max-width: 440px; margin: 0 auto; min-height: 100vh; position: relative; padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom)); }
+  #view-teacher { padding-bottom: 20px; }
+  .center-pad { padding: 34px 22px; }
   [hidden] { display: none !important; }
 
-  header.topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 0.5px solid var(--border); }
-  header.topbar .greet { font-size: 12px; color: var(--text-secondary); }
-  header.topbar .cash { font-size: 15px; font-weight: 600; }
-  header.topbar button { background: none; border: none; color: var(--text-muted); font-size: 12px; cursor: pointer; font-family: inherit; }
+  /* ---------- ปุ่มแบบเกม (ยกนูน กดแล้วยุบ) ---------- */
+  .btn { display: block; width: 100%; text-align: center; padding: 13px; border-radius: 16px; font-size: 15px; font-weight: 600; margin-top: 14px;
+    border: none; cursor: pointer; font-family: var(--font-head); letter-spacing: .2px; position: relative; transition: transform .08s, box-shadow .08s, filter .15s; }
+  .btn:active { transform: translateY(4px); }
+  .btn-primary { color: #06261a; background: linear-gradient(180deg, #5ef5b8, var(--accent)); box-shadow: 0 5px 0 var(--accent-dark), 0 10px 20px rgba(46,229,157,.25); }
+  .btn-primary:active { box-shadow: 0 1px 0 var(--accent-dark); }
+  .btn-sell { color: #fff; background: linear-gradient(180deg, #ff7f97, var(--danger)); box-shadow: 0 5px 0 var(--danger-dark), 0 10px 20px rgba(255,92,122,.25); }
+  .btn-sell:active { box-shadow: 0 1px 0 var(--danger-dark); }
+  .btn-violet { color: #fff; background: linear-gradient(180deg, var(--violet-2), var(--violet)); box-shadow: 0 5px 0 var(--violet-dark), 0 10px 20px rgba(124,92,255,.3); }
+  .btn-secondary { background: var(--card-alt); color: var(--text-primary); box-shadow: 0 4px 0 #0b1024; border: 1px solid var(--border); }
+  .btn-secondary:active { box-shadow: 0 1px 0 #0b1024; }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:disabled { filter: grayscale(.6) brightness(.8); cursor: wait; }
+  .small-btn { font-size: 11.5px; padding: 6px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-alt); color: var(--text-primary); cursor: pointer; box-shadow: 0 3px 0 #0b1024; }
+  .small-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b1024; }
+  .small-btn:hover { border-color: var(--violet); }
 
-  nav.tabs { display: flex; border-bottom: 0.5px solid var(--border); }
-  nav.tabs button { flex: 1; padding: 12px 0; background: none; border: none; font-size: 12.5px; color: var(--text-muted); border-bottom: 2px solid transparent; cursor: pointer; font-family: inherit; }
-  nav.tabs button.active { color: var(--accent); border-color: var(--accent); font-weight: 600; }
-  nav.tabs button:hover { color: var(--text-primary); }
+  /* ---------- ฟอร์ม ---------- */
+  label { display: block; font-size: 12.5px; color: var(--text-secondary); margin: 14px 0 6px; font-weight: 500; }
+  input[type=text], input[type=password], input[type=number], textarea {
+    width: 100%; border: 2px solid var(--border); border-radius: 14px; padding: 11px 13px;
+    font-size: 14px; background: var(--bg2); color: var(--text-primary);
+  }
+  input:focus, textarea:focus { outline: none; border-color: var(--violet); box-shadow: 0 0 0 4px var(--violet-bg); }
+  textarea { resize: none; height: 66px; }
+  .error-text { font-size: 12.5px; color: var(--danger); margin-top: 8px; background: var(--danger-bg); padding: 8px 10px; border-radius: 10px; }
+  .hint-text { font-size: 11.5px; color: var(--text-muted); margin-top: 10px; line-height: 1.55; }
 
-  .content { padding: 16px 18px; }
-  .stock-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; margin: 0 -12px; border-radius: 10px; border-bottom: 0.5px solid var(--border); cursor: pointer; }
-  .stock-row:hover { background: var(--card-alt); transform: translateX(2px); }
-  .stock-row:active { transform: scale(0.99); }
-  .stock-row .name { font-size: 13.5px; font-weight: 600; }
-  .stock-row .sub { font-size: 11px; color: var(--text-muted); }
-  .stock-row .price { font-size: 13.5px; font-weight: 600; text-align: right; }
-  .stock-row .chg { font-size: 11px; text-align: right; }
-  .up { color: var(--accent); } .down { color: var(--danger); }
+  /* ---------- หน้าเข้าสู่ระบบ ---------- */
+  .hero { text-align: center; margin: 6px 0 18px; }
+  .hero-art { width: 190px; height: 150px; margin: 0 auto 6px; display: block; }
+  .hero-art .coin { animation: bob 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .hero-art .coin.c2 { animation-delay: -1s; } .hero-art .coin.c3 { animation-delay: -2s; }
+  .logo-mark { width: 60px; height: 60px; border-radius: 18px; background: linear-gradient(135deg, var(--violet), var(--cyan)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 600; margin: 0 auto 12px; font-family: var(--font-head); box-shadow: 0 5px 0 var(--violet-dark); }
+  h1 { font-family: var(--font-head); font-size: 26px; font-weight: 600; text-align: center; margin: 0 0 4px;
+    background: linear-gradient(90deg, #fff, var(--cyan), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .subtitle { text-align: center; font-size: 13px; color: var(--text-secondary); margin: 0 0 20px; }
+  .login-card { background: linear-gradient(180deg, var(--card), #121a33); border: 1px solid var(--border); border-radius: 22px; padding: 6px 18px 18px; box-shadow: 0 6px 0 #070b18, var(--shadow); }
+  .feature-chips { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 18px; }
+  .feature-chips span { font-size: 11px; padding: 5px 10px; border-radius: 20px; background: var(--card-alt); color: var(--text-secondary); border: 1px solid var(--border); }
 
-  .back-link { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 10px; cursor: pointer; display: inline-block; }
-  .detail-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
-  .detail-head .t { font-size: 19px; font-weight: 600; }
-  .detail-head .n { font-size: 12px; color: var(--text-secondary); }
-  .detail-head .p { font-size: 21px; font-weight: 600; text-align: right; }
+  /* ---------- HUD ด้านบน (การ์ดผู้เล่น) ---------- */
+  header.topbar { display: flex; align-items: center; gap: 12px; padding: 14px 16px 10px; position: sticky; top: 0; z-index: 20;
+    background: linear-gradient(180deg, rgba(10,15,31,.96), rgba(10,15,31,.82)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head); font-size: 18px; color: #fff; background: linear-gradient(135deg, var(--violet), var(--cyan)); box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--violet); }
+  .hud-main { flex: 1; min-width: 0; }
+  header.topbar .greet { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header.topbar .cash { font-family: var(--font-head); font-size: 17px; font-weight: 600; }
+  .hud-pills { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+  .hud-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 3px 9px 3px 5px; border-radius: 20px;
+    background: var(--card-alt); border: 1px solid var(--border); font-family: var(--font-head); font-variant-numeric: tabular-nums; }
+  .hud-pill .ic { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+  .hud-pill.coin .ic { background: linear-gradient(180deg, #ffe27a, var(--amber)); }
+  .hud-pill.up { color: var(--accent-text); } .hud-pill.down { color: var(--danger); }
+  header.topbar .logout-btn { background: var(--card-alt); border: 1px solid var(--border); color: var(--text-secondary); width: 36px; height: 36px; border-radius: 12px; font-size: 15px; cursor: pointer; flex-shrink: 0; }
+  header.topbar .logout-btn:hover { color: var(--danger); border-color: var(--danger); }
+
+  /* ---------- แถบเมนูล่างแบบเกม ---------- */
+  nav.tabs { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 30; width: min(440px, 100%);
+    display: flex; justify-content: space-around; padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(21,29,56,.94), rgba(12,18,38,.98)); border-top: 1px solid var(--border);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 22px 22px 0 0; box-shadow: 0 -8px 24px rgba(0,0,0,.35); }
+  nav.tabs button { flex: 1; min-width: 0; background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 2px 0;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 500; }
+  nav.tabs button .ni { width: 40px; height: 32px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 19px;
+    transition: transform .2s cubic-bezier(.2,.9,.3,1.4), background .2s; filter: grayscale(.6) opacity(.75); }
+  nav.tabs button.active { color: #fff; }
+  nav.tabs button.active .ni { background: linear-gradient(180deg, var(--violet-2), var(--violet)); transform: translateY(-5px) scale(1.08); filter: none; box-shadow: 0 4px 0 var(--violet-dark), 0 8px 18px rgba(124,92,255,.45); }
+  nav.tabs button:hover .ni { filter: none; }
+
+  .content { padding: 6px 16px 16px; }
+
+  /* ---------- การ์ด/ส่วนหัวทั่วไป ---------- */
+  .card { background: linear-gradient(180deg, var(--card), #121a33); border: 1px solid var(--border); border-radius: 18px; padding: 14px;
+    box-shadow: 0 4px 0 #070b18; margin-bottom: 14px; }
+  .section-head, .featured-section-title { font-family: var(--font-head); font-size: 15px; font-weight: 500; color: var(--text-primary); margin: 20px 0 10px; display: flex; align-items: center; gap: 8px; }
+  .section-head:first-child, .featured-section-title:first-child { margin-top: 4px; }
+  .section-head .sub { font-family: var(--font-body); font-size: 11px; color: var(--text-muted); font-weight: 400; margin-left: auto; }
+  .note-card { background: var(--card-alt); border: 1px dashed var(--border); border-radius: 14px; padding: 10px 12px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 10px; }
+  .learn-tip { display: flex; gap: 8px; background: var(--cyan-bg); border: 1px solid rgba(61,213,255,.35); border-radius: 14px; padding: 10px 12px; font-size: 12px; line-height: 1.6; color: var(--text-secondary); margin: 10px 0; }
+  .learn-tip b { color: var(--cyan); }
+  .up { color: var(--accent-text); } .down { color: var(--danger); } .flat { color: var(--text-secondary); }
+  .chg-pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 8px; font-family: var(--font-head); min-width: 64px; text-align: center; }
+  .chg-pill.up { background: var(--accent-bg); color: var(--accent-text); }
+  .chg-pill.down { background: var(--danger-bg); color: var(--danger); }
+  .chg-pill.flat { background: var(--card-alt); color: var(--text-secondary); }
+  .empty-state, .no-results { text-align: center; padding: 34px 10px; color: var(--text-muted); font-size: 13px; line-height: 1.7; }
+  .empty-state .big, .no-results .big { font-size: 40px; display: block; margin-bottom: 6px; }
+
+  /* ---------- โทเคนหุ้น (วงกลมสีตามกลุ่มธุรกิจ) ---------- */
+  .token { width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head); font-size: 12px; font-weight: 600; color: #fff; position: relative; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
+  .token .em { position: absolute; right: -5px; bottom: -5px; font-size: 13px; background: var(--card); border-radius: 50%; width: 19px; height: 19px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); }
+  .token.sm { width: 32px; height: 32px; border-radius: 10px; font-size: 10px; }
+
+  /* ---------- รายชื่อหุ้น ---------- */
+  .stock-row { display: flex; align-items: center; gap: 11px; padding: 10px 12px; margin-bottom: 8px; border-radius: 16px; cursor: pointer;
+    background: var(--card); border: 1px solid var(--border); box-shadow: 0 3px 0 #070b18; transition: transform .1s, border-color .15s, background .15s; }
+  .stock-row:hover { border-color: var(--violet); background: var(--card-alt); }
+  .stock-row:active { transform: translateY(2px); box-shadow: 0 1px 0 #070b18; }
+  .stock-row .info { flex: 1; min-width: 0; }
+  .stock-row .name { font-family: var(--font-head); font-size: 15px; font-weight: 500; }
+  .stock-row .sub { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stock-row .spark { width: 54px; height: 26px; flex-shrink: 0; }
+  .stock-row .right { text-align: right; flex-shrink: 0; }
+  .stock-row .price { font-family: var(--font-head); font-size: 15px; font-weight: 500; margin-bottom: 2px; }
+  .stock-row .star { color: var(--amber); font-size: 12px; margin-left: 4px; }
+  .list-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-muted); margin: 2px 2px 8px; }
+  .load-more { margin-top: 4px; }
+
+  .search-bar { display: flex; align-items: center; gap: 8px; border: 2px solid var(--border); border-radius: 16px; padding: 9px 12px; margin: 6px 0 10px; background: var(--bg2); }
+  .search-bar:focus-within { border-color: var(--violet); box-shadow: 0 0 0 4px var(--violet-bg); }
+  .search-bar input { border: none; background: transparent; font-size: 14px; flex: 1; color: var(--text-primary); padding: 0; }
+  .search-bar input:focus { outline: none; box-shadow: none; }
+  .filter-row { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 8px; margin: 0 -2px 6px; scrollbar-width: none; }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter-pill { flex-shrink: 0; font-size: 12px; padding: 7px 12px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); color: var(--text-secondary); cursor: pointer; box-shadow: 0 3px 0 #070b18; }
+  .filter-pill:hover { color: var(--text-primary); border-color: var(--violet); }
+  .filter-pill.active { background: linear-gradient(180deg, var(--violet-2), var(--violet)); color: #fff; border-color: transparent; font-weight: 600; box-shadow: 0 3px 0 var(--violet-dark); }
+  .sort-select { font-size: 12.5px; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; background: var(--card); color: var(--text-primary); margin-bottom: 10px; width: 100%; }
+
+  /* ---------- หน้ารายละเอียดหุ้น ---------- */
+  .back-link { font-size: 13px; color: var(--text-secondary); margin: 4px 0 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 10px; background: var(--card-alt); border: 1px solid var(--border); }
+  .back-link:hover { color: #fff; border-color: var(--violet); }
+  .detail-hero { background: linear-gradient(135deg, rgba(124,92,255,.22), rgba(61,213,255,.08)); border: 1px solid var(--border); border-radius: 20px; padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 0 #070b18; }
+  .detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .detail-head .lft { display: flex; gap: 11px; min-width: 0; }
+  .detail-head .t { font-family: var(--font-head); font-size: 22px; font-weight: 600; line-height: 1.1; }
+  .detail-head .n { font-size: 12px; color: var(--text-secondary); margin-top: 2px; line-height: 1.4; }
+  .detail-head .p { font-family: var(--font-head); font-size: 24px; font-weight: 600; text-align: right; line-height: 1.1; }
+  .sector-tag { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 8px; background: rgba(255,255,255,.07); color: var(--text-secondary); margin-top: 6px; }
+  .watch-star { background: var(--card-alt); border: 1px solid var(--border); border-radius: 10px; padding: 5px 10px; font-size: 12px; color: var(--text-secondary); cursor: pointer; margin: 6px 0 0 6px; box-shadow: 0 2px 0 #070b18; }
+  .watch-star.on { color: var(--amber); border-color: var(--amber); background: var(--amber-bg); }
 
   .range-pills { display: flex; gap: 6px; margin: 10px 0; }
-  .range-pills button { flex: 1; font-size: 11.5px; padding: 6px 0; border-radius: 8px; border: 0.5px solid var(--border); background: transparent; color: var(--text-secondary); font-family: inherit; cursor: pointer; }
-  .range-pills button.active { background: var(--accent); color: #06261c; border-color: var(--accent); font-weight: 600; }
-  .range-pills button:hover { border-color: var(--accent); }
-  .range-pills.scroll { overflow-x: auto; scrollbar-width: none; margin: 10px -2px 8px; padding: 0 2px; }
+  .range-pills button { flex: 1; font-size: 12px; padding: 6px 0; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text-secondary); cursor: pointer; }
+  .range-pills button.active { background: linear-gradient(180deg, var(--violet-2), var(--violet)); color: #fff; border-color: transparent; font-weight: 600; box-shadow: 0 3px 0 var(--violet-dark); }
+  .range-pills button:hover:not(.active):not(:disabled) { border-color: var(--violet); color: #fff; }
+  .range-pills.scroll { overflow-x: auto; scrollbar-width: none; margin: 4px -2px 8px; padding: 0 2px 4px; }
   .range-pills.scroll::-webkit-scrollbar { display: none; }
-  .range-pills.scroll button { flex: 0 0 auto; padding: 6px 11px; }
+  .range-pills.scroll button { flex: 0 0 auto; padding: 6px 12px; }
   .range-pills button:disabled { opacity: .35; cursor: default; }
-  .quote-chg { font-size: 12px; text-align: right; margin-top: 2px; }
-  .quote-chg .lbl { color: var(--text-muted); font-size: 10.5px; display: block; }
+  .quote-chg { font-size: 12.5px; text-align: right; margin-top: 4px; font-family: var(--font-head); }
+  .quote-chg .lbl { color: var(--text-muted); font-size: 10.5px; display: block; font-family: var(--font-body); }
   .chart-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-  .seg { display: inline-flex; border: 0.5px solid var(--border); border-radius: 8px; overflow: hidden; }
-  .seg button { background: transparent; border: none; color: var(--text-secondary); font-size: 11.5px; padding: 5px 10px; font-family: inherit; cursor: pointer; }
-  .seg button.active { background: var(--card-alt); color: var(--text-primary); font-weight: 600; }
-  .ma-toggle { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-secondary); margin: 0; cursor: pointer; }
-  .ma-toggle input { accent-color: var(--accent); margin: 0; }
-  .chart-info { font-size: 11px; color: var(--text-secondary); min-height: 30px; line-height: 1.45; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .seg { display: inline-flex; background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 3px; }
+  .seg button { background: transparent; border: none; color: var(--text-secondary); font-size: 12px; padding: 5px 11px; cursor: pointer; border-radius: 9px; }
+  .seg button.active { background: var(--card-hi); color: #fff; font-weight: 600; }
+  .ma-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); margin: 0; cursor: pointer; }
+  .ma-toggle input { accent-color: var(--violet); margin: 0; width: 16px; height: 16px; }
+  .chart-info { font-size: 11.5px; color: var(--text-secondary); min-height: 32px; line-height: 1.5; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
   .chart-info b { color: var(--text-primary); font-weight: 600; }
-  .chart-info .ma20 { color: var(--amber); } .chart-info .ma50 { color: #a78bfa; }
-  .chart-box { position: relative; border: 0.5px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; background: var(--bg); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .chart-info .ma20 { color: var(--amber); } .chart-info .ma50 { color: #c4a5ff; }
+  .chart-box { position: relative; border: 1px solid var(--border); border-radius: 16px; margin-bottom: 10px; overflow: hidden; background: var(--bg2); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   .chart-box svg { display: block; width: 100%; }
-  .chart-box svg * { transition: none !important; }
-  .chart-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--text-muted); text-align: center; padding: 0 20px; }
+  .chart-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12.5px; color: var(--text-muted); text-align: center; padding: 0 20px; }
   .range-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
-  .range-stats div { background: var(--bg); border-radius: 8px; padding: 7px 8px; }
+  .range-stats div { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 7px 8px; }
   .range-stats .l { font-size: 10px; color: var(--text-muted); }
-  .range-stats .v { font-size: 12.5px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .range-stats .v { font-family: var(--font-head); font-size: 13px; font-weight: 500; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
-  .subtabs { display: flex; gap: 4px; background: var(--bg); padding: 3px; border-radius: 10px; margin: 4px 0 12px; }
-  .subtabs button { flex: 1; border: none; background: transparent; color: var(--text-secondary); font-size: 12.5px; padding: 8px 0; border-radius: 8px; cursor: pointer; font-family: inherit; }
-  .subtabs button.active { background: var(--card-alt); color: var(--text-primary); font-weight: 600; }
-  .co-name { font-size: 13.5px; font-weight: 600; margin-bottom: 8px; line-height: 1.5; }
-  .co-summary { font-size: 13px; line-height: 1.75; color: var(--text-primary); margin: 0 0 12px; }
+  .subtabs { display: flex; gap: 4px; background: var(--bg2); border: 1px solid var(--border); padding: 4px; border-radius: 16px; margin: 6px 0 14px; position: sticky; top: 76px; z-index: 10; }
+  .subtabs button { flex: 1; border: none; background: transparent; color: var(--text-secondary); font-size: 12.5px; padding: 9px 0; border-radius: 12px; cursor: pointer; white-space: nowrap; }
+  .subtabs button.active { background: linear-gradient(180deg, var(--card-hi), var(--card-alt)); color: #fff; font-weight: 600; box-shadow: 0 3px 0 #070b18; }
+
+  .summary-row, .kv-row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 9px 0; border-bottom: 1px solid rgba(43,56,102,.6); }
+  .summary-row:last-child, .kv-row:last-child { border-bottom: none; }
+  .summary-row span:first-child, .kv-row span:first-child { color: var(--text-secondary); }
+  .summary-row span:last-child, .kv-row span:last-child { text-align: right; font-weight: 500; }
+
+  .co-name { font-family: var(--font-head); font-size: 15px; font-weight: 500; margin-bottom: 8px; line-height: 1.5; }
+  .co-summary { font-size: 13.5px; line-height: 1.8; color: var(--text-primary); margin: 0 0 12px; }
   .co-summary.en { color: var(--text-secondary); font-size: 12.5px; }
-  .co-note { font-size: 11px; color: var(--amber); background: var(--amber-bg); border-radius: 8px; padding: 7px 10px; margin-bottom: 10px; line-height: 1.5; }
-  .co-watch { background: var(--accent-bg); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.6; margin-bottom: 12px; }
-  .co-watch .h { font-size: 11px; font-weight: 600; color: var(--accent-text); margin-bottom: 2px; }
-  .co-src { font-size: 10.5px; color: var(--text-muted); margin-top: 10px; line-height: 1.5; }
-  .co-link { color: var(--accent-text); text-decoration: none; word-break: break-all; }
+  .co-note { font-size: 11.5px; color: var(--amber); background: var(--amber-bg); border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; line-height: 1.5; }
+  .co-watch { background: var(--accent-bg); border: 1px solid rgba(46,229,157,.3); border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.65; margin-bottom: 12px; }
+  .co-watch .h { font-size: 12px; font-weight: 600; color: var(--accent-text); margin-bottom: 2px; }
+  .co-src { font-size: 11px; color: var(--text-muted); margin-top: 10px; line-height: 1.55; }
+  .co-link { color: var(--cyan); text-decoration: none; word-break: break-all; }
   .fin-wrap { overflow-x: auto; margin: 0 -2px 10px; }
-  table.fin { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; }
-  table.fin th, table.fin td { padding: 7px 6px; border-bottom: 0.5px solid var(--border); text-align: right; white-space: nowrap; }
+  table.fin { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  table.fin th, table.fin td { padding: 8px 6px; border-bottom: 1px solid rgba(43,56,102,.6); text-align: right; white-space: nowrap; }
   table.fin th:first-child, table.fin td:first-child { text-align: left; position: sticky; left: 0; background: var(--card); color: var(--text-secondary); font-weight: 400; }
   table.fin thead th { color: var(--text-muted); font-weight: 600; font-size: 11px; }
-  table.fin tr.grp td { color: var(--text-muted); font-size: 10.5px; font-weight: 600; padding-top: 12px; }
+  table.fin tr.grp td { color: var(--violet-2); font-size: 11px; font-weight: 600; padding-top: 14px; }
   .fin-chart { margin-bottom: 12px; }
-  .fin-legend { display: flex; gap: 14px; font-size: 11px; color: var(--text-secondary); margin: 4px 0 6px; }
-  .fin-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
-  details.glossary { background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.65; margin-bottom: 12px; }
-  details.glossary summary { cursor: pointer; font-weight: 600; color: var(--text-secondary); }
+  .fin-legend { display: flex; gap: 14px; font-size: 11.5px; color: var(--text-secondary); margin: 4px 0 6px; }
+  .fin-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  details.glossary { background: var(--card-alt); border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px; font-size: 12.5px; line-height: 1.7; margin-bottom: 12px; }
+  details.glossary summary { cursor: pointer; font-weight: 600; color: var(--cyan); }
   details.glossary p { margin: 8px 0 0; color: var(--text-secondary); }
   details.glossary b { color: var(--text-primary); }
 
-  .tabgroup { display: flex; gap: 8px; margin-bottom: 12px; }
-  .tabgroup button { flex: 1; padding: 9px 0; border-radius: 8px; border: 0.5px solid var(--border); background: transparent; font-size: 13px; font-family: inherit; cursor: pointer; color: var(--text-primary); }
-  .tabgroup button.active.buy { background: var(--accent); border-color: var(--accent); color: #06261c; }
-  .tabgroup button.active.sell { background: var(--danger); border-color: var(--danger); color: #fff; }
+  /* ---------- กล่องซื้อขาย ---------- */
+  .trade-box { margin-top: 16px; background: linear-gradient(180deg, var(--card), #121a33); border: 1px solid var(--border); border-radius: 20px; padding: 14px; box-shadow: 0 4px 0 #070b18; }
+  .trade-box .tb-title { font-family: var(--font-head); font-size: 15px; margin-bottom: 10px; }
+  .tabgroup { display: flex; gap: 6px; margin-bottom: 4px; background: var(--bg2); border: 1px solid var(--border); padding: 4px; border-radius: 14px; }
+  .tabgroup button { flex: 1; padding: 9px 0; border-radius: 10px; border: none; background: transparent; font-size: 14px; cursor: pointer; color: var(--text-secondary); font-family: var(--font-head); }
+  .tabgroup button.active.buy { background: linear-gradient(180deg, #5ef5b8, var(--accent)); color: #06261a; box-shadow: 0 3px 0 var(--accent-dark); }
+  .tabgroup button.active.sell { background: linear-gradient(180deg, #ff7f97, var(--danger)); color: #fff; box-shadow: 0 3px 0 var(--danger-dark); }
+  .qty-box { display: flex; align-items: center; justify-content: space-between; border: 2px solid var(--border); border-radius: 16px; padding: 6px 8px; margin: 6px 0; background: var(--bg2); }
+  .qty-box button { width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-alt); color: var(--text-primary); font-size: 20px; cursor: pointer; box-shadow: 0 3px 0 #070b18; }
+  .qty-box button:active { transform: translateY(2px); box-shadow: 0 1px 0 #070b18; }
+  .qty-box input { border: none !important; text-align: center; font-size: 20px; font-weight: 600; background: transparent !important; width: 110px; padding: 0; font-family: var(--font-head); box-shadow: none !important; }
+  .qty-chips { display: flex; gap: 6px; margin: 4px 0 6px; }
+  .qty-chips button { flex: 1; font-size: 11.5px; padding: 6px 0; border-radius: 10px; border: 1px solid var(--border); background: var(--card-alt); color: var(--text-secondary); cursor: pointer; }
+  .qty-chips button:hover { color: #fff; border-color: var(--violet); }
 
-  .qty-box { display: flex; align-items: center; justify-content: space-between; border: 0.5px solid var(--border); border-radius: 10px; padding: 6px 10px; margin: 6px 0; }
-  .qty-box button { width: 30px; height: 30px; border-radius: 50%; border: 0.5px solid var(--border); background: var(--card); font-size: 16px; cursor: pointer; }
-  .qty-box button:hover { border-color: var(--accent); color: var(--accent); }
-  .qty-box button:active { transform: scale(0.9); }
-  .qty-box input { border: none; text-align: center; font-size: 16px; font-weight: 600; background: transparent; width: 80px; padding: 0; }
-
-  .summary-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 6px 0; border-bottom: 0.5px solid var(--border); }
-  .summary-row:last-child { border-bottom: none; }
-
-  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-  .stat-card { background: var(--bg); border-radius: 10px; padding: 12px; }
+  /* ---------- พอร์ต/สถิติ ---------- */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .stat-card { background: linear-gradient(180deg, var(--card), #121a33); border: 1px solid var(--border); border-radius: 16px; padding: 11px 12px; box-shadow: 0 3px 0 #070b18; min-width: 0; }
   .stat-card .l { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
-  .stat-card .v { font-size: 17px; font-weight: 600; }
+  .stat-card .v { font-family: var(--font-head); font-size: 17px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat-card .s { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
+  .port-hero { background: linear-gradient(135deg, #3a2a9b, #5b3fd6 45%, #2a7fb8); border-radius: 22px; padding: 16px; margin-bottom: 14px; box-shadow: 0 5px 0 #24186b, var(--shadow); position: relative; overflow: hidden; }
+  .port-hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255,255,255,.08); }
+  .port-hero .l { font-size: 12.5px; color: rgba(255,255,255,.8); }
+  .port-hero .big { font-family: var(--font-head); font-size: 30px; font-weight: 600; margin: 2px 0 6px; }
+  .port-hero .row { display: flex; gap: 8px; flex-wrap: wrap; position: relative; z-index: 1; }
+  .port-hero .tag { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: rgba(0,0,0,.25); font-family: var(--font-head); }
 
-  .holding-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; margin: 0 -12px; border-radius: 10px; border-bottom: 0.5px solid var(--border); }
-  .holding-row:hover { background: var(--card-alt); }
-  .holding-row .l .t { font-size: 13px; font-weight: 600; }
-  .holding-row .l .q { font-size: 11px; color: var(--text-muted); }
+  .holding-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 8px; border-radius: 16px; background: var(--card); border: 1px solid var(--border); box-shadow: 0 3px 0 #070b18; cursor: pointer; }
+  .holding-row:hover { border-color: var(--violet); }
+  .holding-row .l { flex: 1; min-width: 0; }
+  .holding-row .l .t { font-family: var(--font-head); font-size: 15px; font-weight: 500; }
+  .holding-row .l .q { font-size: 11.5px; color: var(--text-muted); }
   .holding-row .r { text-align: right; }
-  .holding-row .r .v { font-size: 13px; font-weight: 600; }
-  .holding-row .r .pl { font-size: 11px; }
-  .empty-state { text-align: center; padding: 40px 10px; color: var(--text-muted); font-size: 12.5px; }
+  .holding-row .r .v { font-family: var(--font-head); font-size: 15px; font-weight: 500; }
+  .holding-row .r .pl { font-size: 12px; }
 
-  .tx-row { padding: 10px 0; border-bottom: 0.5px solid var(--border); }
-  .tx-row .top { display: flex; justify-content: space-between; font-size: 13px; }
-  .tx-row .type { font-weight: 600; }
-  .tx-row .type.buy { color: var(--accent); }
-  .tx-row .type.sell { color: var(--danger); }
-  .tx-row .type.dividend { color: var(--amber); }
-  .tx-row .meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-  .tx-row .reason { font-size: 11.5px; color: var(--text-secondary); margin-top: 4px; background: var(--bg); border-radius: 8px; padding: 6px 8px; }
+  /* ---------- แถบ/มิเตอร์ ---------- */
+  .meter { height: 12px; border-radius: 10px; background: var(--bg2); border: 1px solid var(--border); overflow: hidden; position: relative; }
+  .meter > i { display: block; height: 100%; border-radius: 10px; animation: growW .8s cubic-bezier(.2,.8,.2,1) both;
+    background: linear-gradient(90deg, var(--danger), var(--amber), var(--accent)); background-size: 300% 100%; }
+  .meter.good > i { background: linear-gradient(90deg, #22c98a, var(--accent)); }
+  .meter.mid > i { background: linear-gradient(90deg, #e9a92a, var(--amber)); }
+  .meter.bad > i { background: linear-gradient(90deg, #e0405f, var(--danger)); }
+  .pips { display: inline-flex; gap: 3px; }
+  .pips i { width: 14px; height: 8px; border-radius: 3px; background: var(--card-hi); }
+  .pips.good i.on { background: var(--accent); box-shadow: 0 0 8px rgba(46,229,157,.5); }
+  .pips.mid i.on { background: var(--amber); box-shadow: 0 0 8px rgba(255,201,74,.45); }
+  .pips.bad i.on { background: var(--danger); box-shadow: 0 0 8px rgba(255,92,122,.45); }
+  .lvl-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 8px; font-family: var(--font-head); }
+  .lvl-badge.good, .lvl-badge.low { background: var(--accent-bg); color: var(--accent-text); }
+  .lvl-badge.mid { background: var(--amber-bg); color: var(--amber); }
+  .lvl-badge.bad, .lvl-badge.high { background: var(--danger-bg); color: var(--danger); }
+  .lvl-badge.na { background: var(--card-alt); color: var(--text-muted); }
 
-  .lb-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--border); }
-  .lb-rank { width: 20px; font-size: 12px; color: var(--text-muted); font-weight: 600; text-align: center; }
-  .lb-info { flex: 1; }
-  .lb-name { font-size: 13px; font-weight: 500; }
-  .lb-meta { font-size: 10.5px; color: var(--text-muted); }
-  .lb-return { font-size: 13px; font-weight: 600; }
-  .flag { font-size: 9.5px; padding: 2px 6px; border-radius: 5px; background: var(--amber-bg); color: var(--amber); margin-left: 6px; }
-
-  .reveal-card { background: var(--accent-bg); color: var(--accent-text); border-radius: 10px; padding: 10px 12px; font-size: 12px; margin: 10px 0; }
-  .reveal-card b { font-family: monospace; font-size: 13px; }
-  .small-btn { font-size: 11px; padding: 5px 10px; border-radius: 7px; border: 0.5px solid var(--border); background: transparent; cursor: pointer; font-family: inherit; }
-  .small-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .small-btn:active { transform: scale(0.95); }
-
-  nav.tabs { overflow-x: auto; }
-  nav.tabs button { white-space: nowrap; padding-left: 4px; padding-right: 4px; min-width: 56px; }
-
-  .weekly-banner { margin: 12px 18px 0; padding: 11px 38px 11px 14px; border-radius: 12px; background: var(--accent-bg); border: 0.5px solid var(--accent); font-size: 12.5px; line-height: 1.55; position: relative; }
-  .weekly-banner b { color: var(--accent-text); }
-  .weekly-banner .close { position: absolute; top: 6px; right: 8px; background: none; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; line-height: 1; }
-
-  .section-head { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin: 18px 0 8px; }
-  .section-head:first-child { margin-top: 0; }
-  .lb-row.me { background: var(--accent-bg); margin: 0 -12px; padding: 9px 12px; border-radius: 10px; border-bottom: none; }
-  .lb-row .lb-name { flex: 1; font-size: 13px; }
-  .lb-row .lb-return { font-size: 13px; font-weight: 600; }
-  .lb-gap { text-align: center; color: var(--text-muted); font-size: 12px; padding: 2px 0; }
-  .note-card { background: var(--card-alt); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 10px; }
-
-  .badge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .badge-card { background: var(--card-alt); border: 0.5px solid var(--border); border-radius: 12px; padding: 12px 10px; text-align: center; }
-  .badge-card .b-icon { font-size: 26px; margin-bottom: 4px; }
-  .badge-card .b-title { font-size: 12.5px; font-weight: 600; margin-bottom: 3px; }
-  .badge-card .b-desc { font-size: 10.5px; color: var(--text-muted); line-height: 1.45; }
-  .badge-card.locked { opacity: 0.4; filter: grayscale(1); }
-  .badge-card.earned { border-color: var(--accent); background: var(--accent-bg); }
-
-  .watch-star { background: none; border: 0.5px solid var(--border); border-radius: 8px; padding: 5px 9px; font-size: 11.5px; color: var(--text-secondary); cursor: pointer; font-family: inherit; margin-top: 6px; }
-  .watch-star.on { color: var(--amber); border-color: var(--amber); background: var(--amber-bg); }
-  .stock-row .star { color: var(--amber); font-size: 11px; margin-left: 4px; }
-
-  .report-head { text-align: center; margin-bottom: 14px; }
-  .report-head .r-title { font-size: 16px; font-weight: 700; }
-  .report-head .r-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
-  .report-chart { height: 120px; border: 0.5px solid var(--border); border-radius: 10px; padding: 8px; margin-bottom: 12px; }
-  .report-chart svg { width: 100%; height: 100%; }
-  .insight-item { font-size: 12.5px; line-height: 1.6; padding: 8px 0; border-bottom: 0.5px solid var(--border); }
-  .insight-item:last-child { border-bottom: none; }
+  /* ---------- สุขภาพหุ้น ---------- */
+  .health-top { display: flex; align-items: center; gap: 12px; }
+  .health-top svg { flex-shrink: 0; }
+  .health-score { font-family: var(--font-head); font-size: 40px; font-weight: 600; line-height: 1; }
+  .health-score small { font-size: 15px; color: var(--text-muted); }
+  .h-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 10px; box-shadow: 0 3px 0 #070b18; }
+  .h-card .hd { display: flex; align-items: center; gap: 9px; }
+  .h-card .ic { width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 18px; background: var(--card-alt); flex-shrink: 0; }
+  .h-card .tt { flex: 1; min-width: 0; }
+  .h-card .tt b { font-family: var(--font-head); font-weight: 500; font-size: 14px; display: block; }
+  .h-card .tt span { font-size: 12px; color: var(--text-secondary); }
+  .h-card .tx { font-size: 12.5px; line-height: 1.7; color: var(--text-secondary); margin-top: 8px; }
+  .h-card details { margin-top: 6px; font-size: 12px; color: var(--text-muted); }
+  .h-card details summary { cursor: pointer; color: var(--cyan); font-size: 11.5px; }
+  .h-card details p { margin: 6px 0 0; line-height: 1.6; }
+  .range52 { position: relative; height: 10px; border-radius: 10px; background: linear-gradient(90deg, var(--danger), var(--amber), var(--accent)); margin: 10px 0 4px; }
+  .range52 .dot { position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid var(--violet); transform: translate(-50%, -50%); box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+  .range52-lbl { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); }
   .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { font-size: 11.5px; padding: 4px 10px; border-radius: 20px; background: var(--accent-bg); color: var(--accent-text); }
-  .kv-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 7px 0; border-bottom: 0.5px solid var(--border); }
-  .kv-row:last-child { border-bottom: none; }
-  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 10px 12px; background: var(--card-alt); border-radius: 10px; margin-bottom: 10px; }
-  .toggle-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .chip { font-size: 12px; padding: 5px 10px; border-radius: 20px; background: var(--card-alt); border: 1px solid var(--border); color: var(--text-secondary); }
+  .chip.good { background: var(--accent-bg); color: var(--accent-text); border-color: transparent; }
+  .chip.mid { background: var(--amber-bg); color: var(--amber); border-color: transparent; }
+  .chip.bad { background: var(--danger-bg); color: var(--danger); border-color: transparent; }
+  .disclaimer { font-size: 11px; color: var(--text-muted); text-align: center; line-height: 1.6; margin: 12px 0 4px; }
+
+  /* ---------- ภาพรวมตลาด ---------- */
+  .index-card { background: linear-gradient(135deg, #14324a, #1b2a5c 55%, #2b1f63); border: 1px solid var(--border); border-radius: 22px; padding: 16px; box-shadow: 0 5px 0 #070b18, var(--shadow); margin-bottom: 14px; }
+  .index-card .row1 { display: flex; justify-content: space-between; align-items: flex-end; }
+  .index-card .nm { font-size: 12.5px; color: var(--text-secondary); }
+  .index-card .val { font-family: var(--font-head); font-size: 30px; font-weight: 600; line-height: 1.1; }
+  .breadth { display: flex; height: 12px; border-radius: 10px; overflow: hidden; margin: 12px 0 6px; background: var(--bg2); }
+  .breadth i { display: block; height: 100%; }
+  .breadth-lbl { display: flex; justify-content: space-between; font-size: 11.5px; }
+  .heatmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .heat { border-radius: 14px; padding: 9px 8px; cursor: pointer; min-height: 70px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid rgba(255,255,255,.06); transition: transform .12s; }
+  .heat:hover { transform: translateY(-2px); }
+  .heat .hn { font-size: 11.5px; line-height: 1.3; }
+  .heat .hv { font-family: var(--font-head); font-size: 15px; font-weight: 600; }
+  .heat .hc { font-size: 10px; opacity: .8; }
+  .mini-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 10px; }
+  .mini-tabs::-webkit-scrollbar { display: none; }
+  .mini-tabs button { flex-shrink: 0; font-size: 12.5px; padding: 7px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text-secondary); cursor: pointer; }
+  .mini-tabs button.active { background: var(--card-hi); color: #fff; border-color: var(--violet); }
+  .rank-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 14px; cursor: pointer; }
+  .rank-row:hover { background: var(--card-alt); }
+  .rank-row .rk { width: 22px; text-align: center; font-family: var(--font-head); color: var(--text-muted); font-size: 13px; }
+  .rank-row .mid { flex: 1; min-width: 0; }
+  .rank-row .mid b { font-family: var(--font-head); font-weight: 500; font-size: 14px; }
+  .rank-row .mid span { display: block; font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rank-row .rt { text-align: right; font-size: 12px; }
+  .rank-row .rt b { font-family: var(--font-head); font-weight: 500; font-size: 14px; display: block; }
+
+  /* ---------- อันดับ / badge ---------- */
+  .lb-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 7px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); }
+  .lb-rank { width: 26px; font-size: 14px; color: var(--text-muted); font-weight: 600; text-align: center; font-family: var(--font-head); }
+  .lb-info { flex: 1; min-width: 0; }
+  .lb-name { flex: 1; font-size: 13.5px; font-weight: 500; }
+  .lb-meta { font-size: 11px; color: var(--text-muted); }
+  .lb-return { font-family: var(--font-head); font-size: 14px; font-weight: 500; }
+  .lb-row.me { background: linear-gradient(90deg, var(--violet-bg), var(--card)); border-color: var(--violet); animation: pulseGlow 2.4s infinite; }
+  .lb-row.top1 { border-color: #ffd257; background: linear-gradient(90deg, rgba(255,210,87,.18), var(--card)); }
+  .lb-gap { text-align: center; color: var(--text-muted); font-size: 14px; padding: 0 0 6px; }
+  .flag { font-size: 10px; padding: 2px 6px; border-radius: 6px; background: var(--amber-bg); color: var(--amber); margin-left: 6px; }
+  .badge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .badge-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px 10px; text-align: center; box-shadow: 0 3px 0 #070b18; }
+  .badge-card .b-icon { font-size: 30px; width: 56px; height: 56px; margin: 0 auto 6px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--card-alt); }
+  .badge-card .b-title { font-family: var(--font-head); font-size: 13.5px; font-weight: 500; margin-bottom: 3px; }
+  .badge-card .b-desc { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+  .badge-card.locked { opacity: 0.45; filter: grayscale(1); }
+  .badge-card.earned { border-color: #ffd257; background: linear-gradient(180deg, rgba(255,210,87,.16), var(--card)); }
+  .badge-card.earned .b-icon { background: radial-gradient(circle at 35% 30%, #fff3b0, #ffc94a 55%, #c98d10); box-shadow: 0 0 18px rgba(255,201,74,.45); }
+
+  /* ---------- ประวัติ ---------- */
+  .tx-row { padding: 11px 12px; margin-bottom: 8px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); }
+  .tx-row .top { display: flex; justify-content: space-between; font-size: 13.5px; gap: 8px; }
+  .tx-row .type { font-weight: 600; font-family: var(--font-head); }
+  .tx-row .type.buy { color: var(--accent-text); } .tx-row .type.sell { color: var(--danger); } .tx-row .type.dividend { color: var(--amber); }
+  .tx-row .meta { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+  .tx-row .reason { font-size: 12px; color: var(--text-secondary); margin-top: 6px; background: var(--bg2); border-radius: 10px; padding: 7px 9px; }
+
+  /* ---------- รายงาน ---------- */
+  .report-head { text-align: center; margin-bottom: 14px; }
+  .report-head .r-title { font-family: var(--font-head); font-size: 18px; font-weight: 500; }
+  .report-head .r-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .report-chart { height: 120px; border: 1px solid var(--border); border-radius: 14px; padding: 8px; margin-bottom: 12px; background: var(--bg2); }
+  .report-chart svg { width: 100%; height: 100%; }
+  .insight-item { font-size: 13px; line-height: 1.65; padding: 9px 0; border-bottom: 1px solid rgba(43,56,102,.6); }
+  .insight-item:last-child { border-bottom: none; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; padding: 12px 14px; background: var(--card-alt); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; color: var(--text-primary); }
+  .toggle-row input { width: 20px; height: 20px; accent-color: var(--violet); }
+  .reveal-card { background: var(--accent-bg); color: var(--accent-text); border: 1px solid rgba(46,229,157,.35); border-radius: 14px; padding: 11px 13px; font-size: 13px; margin: 10px 0; }
+  .reveal-card b { font-family: monospace; font-size: 15px; letter-spacing: 1px; }
+  .weekly-banner { margin: 6px 16px 4px; padding: 12px 38px 12px 14px; border-radius: 16px; background: linear-gradient(90deg, rgba(124,92,255,.25), rgba(61,213,255,.12)); border: 1px solid var(--violet); font-size: 13px; line-height: 1.6; position: relative; box-shadow: 0 3px 0 #070b18; }
+  .weekly-banner b { color: #fff; }
+  .weekly-banner .close { position: absolute; top: 6px; right: 8px; background: none; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; line-height: 1; }
+  .teacher-card { background: linear-gradient(180deg, var(--card), #121a33); border: 1px solid var(--border); border-radius: 20px; padding: 6px 16px 16px; margin-bottom: 14px; box-shadow: 0 4px 0 #070b18; }
+  .teacher-card > .subtitle { font-family: var(--font-head); font-size: 15px; color: var(--text-primary); text-align: left; margin: 12px 0 0; }
+
+  /* ---------- toast + confetti ---------- */
+  .toast { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 100; background: linear-gradient(180deg, var(--card-hi), var(--card)); border: 1px solid var(--violet);
+    padding: 12px 16px; border-radius: 18px; font-size: 13.5px; box-shadow: 0 5px 0 #070b18, var(--shadow); display: flex; gap: 10px; align-items: center; width: max-content; max-width: calc(100% - 32px); animation: toastIn .35s cubic-bezier(.2,.9,.3,1.3) both; }
+  @keyframes toastIn { from { transform: translateX(-50%) translateY(-16px) scale(.85); opacity: 0; } to { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; } }
+  .toast .ti { font-size: 24px; }
+  .toast b { font-family: var(--font-head); font-weight: 500; }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 99; }
 
   @media print {
-    :root { --bg: #fff; --card: #fff; --card-alt: #f3f4f6; --border: #cfd3da; --text-primary: #111; --text-secondary: #333; --text-muted: #555; --accent: #0a7a55; --accent-bg: #e3f5ee; --accent-text: #065f42; --danger: #b42318; --amber: #a15c07; --amber-bg: #fdf0d9; --shadow: none; }
-    body { background: #fff; }
+    :root { --bg: #fff; --bg2: #fff; --card: #fff; --card-alt: #f3f4f6; --card-hi: #eee; --border: #cfd3da; --text-primary: #111; --text-secondary: #333; --text-muted: #555; --accent: #0a7a55; --accent-bg: #e3f5ee; --accent-text: #065f42; --danger: #b42318; --amber: #a15c07; --amber-bg: #fdf0d9; --shadow: none; }
+    body { background: #fff !important; }
     header.topbar, nav.tabs, .weekly-banner, .no-print, .btn { display: none !important; }
-    .app-shell { max-width: none; box-shadow: none; }
+    .app-shell { max-width: none; padding: 0; }
+    .card, .stat-card, .holding-row, .lb-row, .tx-row, .teacher-card { box-shadow: none !important; }
     body.printing-panel #view-teacher .content > *:not(#teacherReportPanel) { display: none !important; }
   }
-
-  .search-bar { display: flex; align-items: center; gap: 6px; border: 0.5px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; background: var(--bg); }
-  .search-bar:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
-  .search-bar input { border: none; background: transparent; font-size: 13px; flex: 1; color: var(--text-primary); font-family: inherit; padding: 0; }
-  .search-bar input:focus { outline: none; }
-  .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; }
-  .filter-pill { flex-shrink: 0; font-size: 11.5px; padding: 6px 11px; border-radius: 20px; border: 0.5px solid var(--border); background: transparent; color: var(--text-secondary); font-family: inherit; cursor: pointer; }
-  .filter-pill:hover { border-color: var(--accent); color: var(--text-primary); }
-  .filter-pill.active { background: var(--accent); color: #06261c; border-color: var(--accent); font-weight: 600; }
-  .sort-select { font-size: 12px; border: 0.5px solid var(--border); border-radius: 8px; padding: 6px 8px; background: var(--card); color: var(--text-primary); font-family: inherit; margin-bottom: 10px; width: 100%; }
-  .no-results { text-align: center; padding: 30px 10px; color: var(--text-muted); font-size: 12.5px; }
-
-  .featured-section-title { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin: 18px 0 8px; }
-  .featured-section-title:first-child { margin-top: 0; }
-  .featured-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 0.5px solid var(--border); cursor: pointer; }
-  .featured-row .f-left { display: flex; align-items: center; gap: 8px; }
-  .featured-rank { font-size: 11px; color: var(--text-muted); width: 16px; }
-  .featured-row .f-ticker { font-size: 13px; font-weight: 600; }
-  .featured-row .f-name { font-size: 10.5px; color: var(--text-muted); }
-  .featured-row .f-right { text-align: right; }
-  .featured-row .f-price { font-size: 13px; font-weight: 600; }
-  .featured-row .f-metric { font-size: 11px; }
 </style>
 </head>
 <body>
@@ -252,21 +423,43 @@
 
   <!-- LOGIN -->
   <section id="view-login" class="center-pad">
-    <div class="logo-mark">IL</div>
-    <h1>InvestLearn</h1>
-    <p class="subtitle">ระบบจำลองการลงทุนเพื่อการศึกษา</p>
+    <div class="hero">
+      <svg class="hero-art" viewBox="0 0 190 150" aria-hidden="true">
+        <defs>
+          <linearGradient id="hg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ef5b8"/><stop offset="1" stop-color="#17a86f"/></linearGradient>
+          <linearGradient id="hg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fa4"/><stop offset="1" stop-color="#c93553"/></linearGradient>
+          <radialGradient id="hgc" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffc94a"/><stop offset="1" stop-color="#c98d10"/></radialGradient>
+        </defs>
+        <rect x="10" y="20" width="170" height="118" rx="20" fill="#151d38" stroke="#2b3866"/>
+        <g opacity=".35" stroke="#2b3866"><line x1="22" y1="50" x2="168" y2="50"/><line x1="22" y1="80" x2="168" y2="80"/><line x1="22" y1="110" x2="168" y2="110"/></g>
+        <line x1="40" y1="78" x2="40" y2="118" stroke="#17a86f" stroke-width="2"/><rect x="33" y="86" width="14" height="24" rx="3" fill="url(#hg1)"/>
+        <line x1="66" y1="64" x2="66" y2="106" stroke="#c93553" stroke-width="2"/><rect x="59" y="72" width="14" height="26" rx="3" fill="url(#hg2)"/>
+        <line x1="92" y1="56" x2="92" y2="100" stroke="#17a86f" stroke-width="2"/><rect x="85" y="62" width="14" height="30" rx="3" fill="url(#hg1)"/>
+        <line x1="118" y1="40" x2="118" y2="88" stroke="#17a86f" stroke-width="2"/><rect x="111" y="46" width="14" height="34" rx="3" fill="url(#hg1)"/>
+        <line x1="144" y1="34" x2="144" y2="72" stroke="#c93553" stroke-width="2"/><rect x="137" y="40" width="14" height="22" rx="3" fill="url(#hg2)"/>
+        <polyline points="30,104 56,92 82,80 108,62 134,48 160,40" fill="none" stroke="#b46cff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="coin"><circle cx="24" cy="26" r="15" fill="url(#hgc)"/><text x="24" y="31" text-anchor="middle" font-size="15" font-weight="700" fill="#8a5a00">฿</text></g>
+        <g class="coin c2"><circle cx="170" cy="112" r="12" fill="url(#hgc)"/><text x="170" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#8a5a00">฿</text></g>
+        <g class="coin c3"><circle cx="160" cy="16" r="9" fill="url(#hgc)"/></g>
+      </svg>
+      <h1>InvestLearn</h1>
+      <p class="subtitle">ฝึกลงทุนหุ้นไทยด้วยข้อมูลจริง ไม่ต้องใช้เงินจริง</p>
+    </div>
+    <div class="login-card">
     <label>รหัสผู้ใช้</label>
     <input type="text" id="loginId" placeholder="เช่น 25010123" autocomplete="off">
     <label>รหัสผ่าน</label>
     <input type="password" id="loginPw" placeholder="••••••••">
     <div class="error-text" id="loginError" hidden></div>
-    <button class="btn btn-primary" id="btnLogin">เข้าสู่ระบบ</button>
-    <p class="hint-text">ยังไม่มีบัญชี? ติดต่อครูผู้สอนของคุณ</p>
+    <button class="btn btn-primary" id="btnLogin">▶ เข้าสู่ระบบ</button>
+    <p class="hint-text" style="text-align:center;">ยังไม่มีบัญชี? ติดต่อครูผู้สอนของคุณ</p>
+    </div>
+    <div class="feature-chips"><span>📈 ราคาจริงจากตลาด</span><span>💰 เงินทุน 1,000,000 บาท</span><span>🏆 แข่งกับเพื่อน</span></div>
   </section>
 
   <!-- FIRST LOGIN - CHANGE PASSWORD -->
   <section id="view-changepw" class="center-pad" hidden>
-    <div class="logo-mark">IL</div>
+    <div class="logo-mark">🔐</div>
     <h1 id="welcomeName">ยินดีต้อนรับ</h1>
     <p class="subtitle">เพื่อความปลอดภัย กรุณาตั้งรหัสผ่านใหม่ก่อนเข้าใช้งาน</p>
     <label>รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)</label>
@@ -280,28 +473,37 @@
   <!-- STUDENT APP -->
   <section id="view-student" hidden>
     <header class="topbar">
-      <div><div class="greet" id="topGreet">สวัสดี</div><div class="cash" id="topCash">0</div></div>
-      <button id="btnLogoutStudent">ออกจากระบบ</button>
+      <div class="avatar" id="topAvatar">?</div>
+      <div class="hud-main">
+        <div class="greet" id="topGreet">สวัสดี</div>
+        <div class="hud-pills">
+          <span class="hud-pill coin" title="เงินสดที่ใช้ซื้อหุ้นได้"><span class="ic">฿</span><span id="topCash">0</span></span>
+          <span class="hud-pill" id="topReturn" title="ผลตอบแทนรวมของพอร์ต" hidden></span>
+        </div>
+      </div>
+      <button class="logout-btn" id="btnLogoutStudent" title="ออกจากระบบ" aria-label="ออกจากระบบ">⏻</button>
     </header>
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="market">ตลาด</button>
-      <button class="tab-btn" data-tab="featured">หุ้นเด่น</button>
-      <button class="tab-btn" data-tab="portfolio">พอร์ต</button>
-      <button class="tab-btn" data-tab="ranking">อันดับ</button>
-      <button class="tab-btn" data-tab="history">ประวัติ</button>
-      <button class="tab-btn" data-tab="report">รายงาน</button>
+      <button class="tab-btn active" data-tab="market"><span class="ni">🏪</span>ตลาด</button>
+      <button class="tab-btn" data-tab="featured"><span class="ni">🗺️</span>ภาพรวม</button>
+      <button class="tab-btn" data-tab="portfolio"><span class="ni">💼</span>พอร์ต</button>
+      <button class="tab-btn" data-tab="ranking"><span class="ni">🏆</span>อันดับ</button>
+      <button class="tab-btn" data-tab="history"><span class="ni">📜</span>ประวัติ</button>
+      <button class="tab-btn" data-tab="report"><span class="ni">📘</span>รายงาน</button>
     </nav>
     <div id="weeklyBanner" class="weekly-banner" hidden></div>
     <div class="content">
       <div id="tab-market">
+        <div class="section-head">🏪 ตลาดหุ้น <span class="sub" id="marketCount"></span></div>
         <div class="search-bar">
           🔍 <input type="text" id="stockSearch" placeholder="ค้นหาด้วยชื่อย่อหรือชื่อบริษัท">
         </div>
         <div class="filter-row" id="sectorFilterRow"></div>
         <select class="sort-select" id="sortSelect">
           <option value="ticker">เรียงตามชื่อย่อ (ก-ฮ)</option>
-          <option value="gain">เปลี่ยนแปลงมากสุด (ขึ้น)</option>
-          <option value="loss">เปลี่ยนแปลงมากสุด (ลง)</option>
+          <option value="gain">ขึ้นมากสุดวันนี้</option>
+          <option value="loss">ลงมากสุดวันนี้</option>
+          <option value="active">ซื้อขายคึกคักสุดวันนี้</option>
           <option value="pe_low">P/E ต่ำสุด</option>
           <option value="div_high">ปันผลสูงสุด</option>
           <option value="cap_high">มูลค่าตลาดสูงสุด</option>
@@ -310,15 +512,18 @@
       </div>
 
       <div id="tab-featured" hidden>
+        <div class="section-head">🗺️ ภาพรวมตลาดวันนี้</div>
         <div id="featuredContent"></div>
       </div>
 
       <div id="tab-detail" hidden>
-        <span class="back-link" id="btnBackToMarket">‹ กลับไปตลาด</span>
-        <div class="detail-head">
-          <div><div class="t" id="dTicker"></div><div class="n" id="dName"></div>
-            <button class="watch-star" id="btnWatch">☆ ติดตาม</button></div>
-          <div><div class="p" id="dPrice"></div><div class="quote-chg" id="dDayChg"></div></div>
+        <span class="back-link" id="btnBackToMarket">‹ กลับ</span>
+        <div class="detail-hero">
+          <div class="detail-head">
+            <div class="lft"><div id="dToken"></div><div><div class="t" id="dTicker"></div><div class="n" id="dName"></div>
+              <span class="sector-tag" id="dSector"></span><button class="watch-star" id="btnWatch">☆ ติดตาม</button></div></div>
+            <div><div class="p" id="dPrice"></div><div class="quote-chg" id="dDayChg"></div></div>
+          </div>
         </div>
         <div class="range-pills scroll" id="rangePills">
           <button data-range="1D">1 วัน</button>
@@ -343,26 +548,32 @@
         <div class="range-stats" id="rangeStats"></div>
 
         <div class="subtabs" id="detailSubtabs">
-          <button data-pane="overview" class="active">ภาพรวม</button>
-          <button data-pane="company">ข้อมูลบริษัท</button>
-          <button data-pane="fin">งบการเงิน</button>
+          <button data-pane="overview" class="active">📋 ภาพรวม</button>
+          <button data-pane="health">🩺 สุขภาพ</button>
+          <button data-pane="company">🏢 บริษัท</button>
+          <button data-pane="fin">📊 งบ</button>
         </div>
 
         <div id="paneOverview">
+          <div class="card" style="padding:4px 14px;">
           <div class="summary-row"><span>ราคาเสนอซื้อ (ที่คุณจะซื้อได้)</span><span id="dBuyPrice">กำลังโหลด...</span></div>
           <div class="summary-row"><span>ราคาเสนอขาย (ที่คุณจะขายได้)</span><span id="dSellPrice">กำลังโหลด...</span></div>
           <div class="summary-row"><span>P/E</span><span id="dPE">-</span></div>
           <div class="summary-row"><span>P/BV</span><span id="dPB">-</span></div>
           <div class="summary-row"><span>อัตราปันผล</span><span id="dDivYield">-</span></div>
           <div class="summary-row"><span>มูลค่าตลาด</span><span id="dMktCap">-</span></div>
+          </div>
 
-          <p class="section-title" style="font-size:12.5px;font-weight:600;color:var(--text-secondary);margin:14px 0 6px;">ประวัติการจ่ายปันผล (ข้อมูลจริง)</p>
+          <div class="section-head">🎁 ประวัติการจ่ายปันผล <span class="sub">ข้อมูลจริง</span></div>
           <div id="dividendHistoryList"></div>
         </div>
+        <div id="paneHealth" hidden></div>
         <div id="paneCompany" hidden></div>
         <div id="paneFin" hidden></div>
 
-        <div class="tabgroup" style="margin-top:14px;">
+        <div class="trade-box" id="tradeBox">
+        <div class="tb-title">🎯 ส่งคำสั่งซื้อขาย</div>
+        <div class="tabgroup">
           <button id="btnModeBuy" class="active buy">ซื้อ</button>
           <button id="btnModeSell" class="sell">ขาย</button>
         </div>
@@ -372,21 +583,28 @@
           <input type="number" id="qtyInput" value="100" min="0" step="100">
           <button id="qtyPlus" type="button">+</button>
         </div>
+        <div class="qty-chips" id="qtyChips">
+          <button type="button" data-q="100">100</button><button type="button" data-q="500">500</button>
+          <button type="button" data-q="1000">1,000</button><button type="button" data-q="max" id="qtyMaxBtn">สูงสุด</button>
+        </div>
         <div class="summary-row"><span>มูลค่ารวม</span><span id="sumValue">0</span></div>
         <div class="summary-row"><span>ค่าคอมมิชชั่นจำลอง</span><span id="sumFee">0</span></div>
         <label>เหตุผลการตัดสินใจ (จำเป็นต้องกรอก)</label>
         <textarea id="reasonInput" placeholder="เช่น P/E ต่ำกว่ากลุ่มพลังงาน และปันผลสูง"></textarea>
         <div class="error-text" id="tradeError" hidden></div>
         <button class="btn btn-primary" id="btnConfirmTrade">ยืนยันคำสั่งซื้อ</button>
+        </div>
       </div>
 
       <div id="tab-portfolio" hidden>
-        <div class="stat-grid" style="grid-template-columns: 1fr 1fr 1fr;">
-          <div class="stat-card"><div class="l">มูลค่าพอร์ตรวม</div><div class="v" id="pTotal">0</div></div>
-          <div class="stat-card"><div class="l">กำไร/ขาดทุนรวม</div><div class="v" id="pReturn">0%</div></div>
-          <div class="stat-card"><div class="l">ปันผลสะสม</div><div class="v" id="pDividends">0</div></div>
+        <div class="port-hero">
+          <div class="l">💼 มูลค่าพอร์ตรวม</div>
+          <div class="big" id="pTotal">0</div>
+          <div class="row"><span class="tag" id="pReturn">0%</span><span class="tag" id="pDividends">ปันผล 0</span><span class="tag" id="pCashTag">เงินสด 0</span></div>
         </div>
+        <div class="section-head">📦 หุ้นที่ถืออยู่</div>
         <div id="holdingsList"></div>
+        <div id="portfolioAnalysis"></div>
       </div>
 
       <div id="tab-ranking" hidden>
@@ -404,11 +622,13 @@
   <!-- TEACHER APP -->
   <section id="view-teacher" hidden>
     <header class="topbar">
-      <div><div class="greet">ครูผู้สอน</div><div class="cash" id="teacherName">-</div></div>
-      <button id="btnLogoutTeacher">ออกจากระบบ</button>
+      <div class="avatar">👩‍🏫</div>
+      <div class="hud-main"><div class="greet">ครูผู้สอน</div><div class="cash" id="teacherName">-</div></div>
+      <button class="logout-btn" id="btnLogoutTeacher" title="ออกจากระบบ" aria-label="ออกจากระบบ">⏻</button>
     </header>
     <div class="content">
-      <p class="subtitle" style="margin-top:0;text-align:left;">สร้างบัญชีนักเรียนใหม่</p>
+      <div class="teacher-card">
+      <p class="subtitle">➕ สร้างบัญชีนักเรียนใหม่</p>
       <label>รหัสนักเรียน</label>
       <input type="text" id="newStudentId" placeholder="เช่น 25010123">
       <label>ชื่อ-นามสกุล</label>
@@ -416,11 +636,14 @@
       <div class="error-text" id="createStudentError" hidden></div>
       <button class="btn btn-primary" id="btnCreateStudent">+ สร้างบัญชี</button>
       <div id="tempPwReveal"></div>
+      </div>
 
-      <p class="subtitle" style="margin-top:24px;text-align:left;">ตั้งค่าห้องเรียน</p>
-      <label class="toggle-row"><span>แสดงอันดับผลตอบแทนให้นักเรียนเห็น (เห็นเฉพาะชื่อต้น)</span><input type="checkbox" id="chkLeaderboard"></label>
+      <div class="teacher-card">
+      <p class="subtitle">⚙️ ตั้งค่าห้องเรียน</p>
+      <label class="toggle-row" style="margin-top:10px;"><span>แสดงอันดับผลตอบแทนให้นักเรียนเห็น (เห็นเฉพาะชื่อต้น)</span><input type="checkbox" id="chkLeaderboard"></label>
+      </div>
 
-      <p class="subtitle" style="margin-top:24px;text-align:left;">อันดับนักเรียนทั้งหมด</p>
+      <div class="section-head">🏆 อันดับนักเรียนทั้งหมด</div>
       <div id="teacherStudentList"></div>
 
       <div id="teacherReportPanel" style="margin-top:24px;"></div>
@@ -428,6 +651,7 @@
   </section>
 
 </div>
+<canvas id="confetti" hidden></canvas>
 
 <script>
 (function () {
@@ -520,7 +744,8 @@
       loadTeacherSettings();
       renderTeacherStudents();
     } else {
-      document.getElementById("topGreet").textContent = "สวัสดี " + currentUser.name;
+      document.getElementById("topGreet").textContent = "สวัสดี " + currentUser.name + " 👋";
+      document.getElementById("topAvatar").textContent = (String(currentUser.name || "?").trim().charAt(0) || "?").toUpperCase();
       showView("student");
       await loadWatchlist();
       await loadStocks();
@@ -565,7 +790,12 @@
   async function refreshCash() {
     try {
       var p = await api("/api/portfolio");
-      document.getElementById("topCash").textContent = fmt(p.cash) + " บาท";
+      document.getElementById("topCash").textContent = fmt(p.cash);
+      var rt = document.getElementById("topReturn");
+      rt.hidden = false;
+      rt.className = "hud-pill " + (p.totalReturnPercent >= 0 ? "up" : "down");
+      rt.innerHTML = '<span class="ic" style="background:' + (p.totalReturnPercent >= 0 ? "var(--accent-bg)" : "var(--danger-bg)") + '">' +
+        (p.totalReturnPercent >= 0 ? "📈" : "📉") + '</span>' + signed(p.totalReturnPercent, 2) + '%';
     } catch (e) {}
   }
 
@@ -655,7 +885,7 @@
         } else {
           var medals = { 1: "🥇", 2: "🥈", 3: "🥉" };
           var row = function (r) {
-            return '<div class="lb-row' + (r.isMe ? ' me' : '') + '">' +
+            return '<div class="lb-row' + (r.isMe ? ' me' : '') + (r.rank === 1 ? ' top1' : '') + '">' +
               '<div class="lb-rank">' + (medals[r.rank] || r.rank) + '</div>' +
               '<div class="lb-name">' + esc(r.name) + (r.isMe ? ' (คุณ)' : '') + '</div>' +
               '<div class="lb-return ' + cls(r.returnPercent) + '">' + signed(r.returnPercent, 2) + '%</div></div>';
@@ -704,7 +934,7 @@
       }).join(' ');
       var up = vals[vals.length - 1] >= vals[0];
       h += '<div class="section-head">มูลค่าพอร์ตตามเวลา</div>' +
-        '<div class="report-chart"><svg viewBox="0 0 300 100" preserveAspectRatio="none"><polyline points="' + pts + '" fill="none" stroke="' + (up ? '#34d399' : '#f87171') + '" stroke-width="2"/></svg></div>' +
+        '<div class="report-chart"><svg viewBox="0 0 300 100" preserveAspectRatio="none"><polyline points="' + pts + '" fill="none" stroke="' + (up ? '#2ee59d' : '#ff5c7a') + '" stroke-width="2"/></svg></div>' +
         '<div class="kv-row" style="font-size:11px;color:var(--text-muted);"><span>' + esc(r.timeline[0].date) + '</span><span>' + esc(r.timeline[r.timeline.length - 1].date) + '</span></div>';
     } else {
       h += '<div class="note-card" style="margin-top:12px;">กราฟมูลค่าพอร์ตจะแสดงเมื่อระบบสะสมข้อมูลได้หลายวัน</div>';
@@ -774,6 +1004,383 @@
     }
   }
 
+
+  // ==================== ธีมเกม: กลุ่มธุรกิจ / โทเคน / กราฟเล็ก ====================
+  var SECTORS = {
+    "Energy": { th: "พลังงาน", em: "⚡", c1: "#f59e0b", c2: "#b45309" },
+    "Financial Services": { th: "การเงิน", em: "🏦", c1: "#3b82f6", c2: "#1e40af" },
+    "Technology": { th: "เทคโนโลยี", em: "💻", c1: "#06b6d4", c2: "#0e7490" },
+    "Communication Services": { th: "สื่อสาร", em: "📡", c1: "#8b5cf6", c2: "#5b21b6" },
+    "Consumer Defensive": { th: "สินค้าจำเป็น", em: "🛒", c1: "#22c55e", c2: "#15803d" },
+    "Consumer Cyclical": { th: "ค้าปลีก/ท่องเที่ยว", em: "🛍️", c1: "#ec4899", c2: "#9d174d" },
+    "Healthcare": { th: "การแพทย์", em: "🏥", c1: "#14b8a6", c2: "#0f766e" },
+    "Industrials": { th: "อุตสาหกรรม", em: "🏭", c1: "#64748b", c2: "#334155" },
+    "Real Estate": { th: "อสังหาฯ", em: "🏠", c1: "#f97316", c2: "#c2410c" },
+    "Basic Materials": { th: "วัสดุพื้นฐาน", em: "🧱", c1: "#a16207", c2: "#713f12" },
+    "Utilities": { th: "สาธารณูปโภค", em: "💡", c1: "#eab308", c2: "#a16207" }
+  };
+  var SECTOR_OTHER = { th: "อื่นๆ", em: "📦", c1: "#6b7280", c2: "#374151" };
+  function sectorInfo(sec) { return SECTORS[sec] || (sec === "เงินสด" ? { th: "เงินสด", em: "💵", c1: "#a3a3a3", c2: "#525252" } : SECTOR_OTHER); }
+  function sectorTh(sec) { return sec ? sectorInfo(sec).th : "อื่นๆ"; }
+  function tokenHtml(ticker, sector, small) {
+    var si = sectorInfo(sector);
+    var label = ticker.length > 5 ? ticker.slice(0, 4) : ticker;
+    return '<div class="token' + (small ? ' sm' : '') + '" style="background:linear-gradient(135deg,' + si.c1 + ',' + si.c2 + ')">' +
+      esc(label.length > 4 ? label.slice(0, 3) : label) + (small ? '' : '<span class="em">' + si.em + '</span>') + '</div>';
+  }
+  function sparkSvg(vals, w, h) {
+    if (!vals || vals.length < 2) return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '"></svg>';
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals), span = (max - min) || 1;
+    var pts = vals.map(function (v, i) { return (i / (vals.length - 1) * w).toFixed(1) + "," + (h - 2 - (v - min) / span * (h - 4)).toFixed(1); });
+    var col = vals[vals.length - 1] >= vals[0] ? "#2ee59d" : "#ff5c7a";
+    return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none"><polyline points="' + pts.join(" ") +
+      '" fill="none" stroke="' + col + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+  }
+  function dayChange(s) { return s.changePct != null ? s.changePct : changePercent(s); }
+  function chgPill(x) {
+    if (x == null || isNaN(x)) return '<span class="chg-pill flat">-</span>';
+    var c = x > 0 ? "up" : x < 0 ? "down" : "flat";
+    return '<span class="chg-pill ' + c + '">' + (x > 0 ? "▲ +" : x < 0 ? "▼ " : "") + Number(x).toFixed(2) + '%</span>';
+  }
+  function shortName(s) {
+    return s.nameTh ? s.nameTh.replace(/^(บริษัท|ธนาคาร)\s*/, "").replace(/\s*จำกัด \(มหาชน\)$/, "") : (s.name || "");
+  }
+
+  // ---------- เอฟเฟกต์ฉลอง (toast + confetti) ----------
+  var toastTimer = null;
+  function showToast(icon, html, ms) {
+    var old = document.querySelector(".toast");
+    if (old) old.remove();
+    var t = document.createElement("div");
+    t.className = "toast";
+    t.innerHTML = '<span class="ti">' + icon + '</span><div>' + html + '</div>';
+    document.body.appendChild(t);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.remove(); }, ms || 3200);
+  }
+  function confetti() {
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var cv = document.getElementById("confetti");
+      cv.hidden = false;
+      var W = cv.width = window.innerWidth, H = cv.height = window.innerHeight;
+      var ctx = cv.getContext("2d");
+      var colors = ["#2ee59d", "#7c5cff", "#ffc94a", "#3dd5ff", "#ff5c7a", "#b46cff"];
+      var parts = [];
+      for (var i = 0; i < 110; i++) {
+        parts.push({ x: W / 2, y: H * 0.35, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 11 - 3,
+          s: 4 + Math.random() * 5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, c: colors[i % colors.length] });
+      }
+      var start = performance.now();
+      (function frame(now) {
+        var el = now - start;
+        ctx.clearRect(0, 0, W, H);
+        parts.forEach(function (p) {
+          p.vy += 0.32; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+          ctx.globalAlpha = Math.max(0, 1 - el / 1800);
+          ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+          ctx.restore();
+        });
+        if (el < 1800) requestAnimationFrame(frame); else { ctx.clearRect(0, 0, W, H); cv.hidden = true; }
+      })(start);
+    } catch (e) {}
+  }
+
+  // ---------- ตัวเลขนับขึ้น ----------
+  function countUp(el, to, fmtFn, ms) {
+    var from = 0, t0 = performance.now();
+    ms = ms || 700;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = fmtFn(to); return; }
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / ms);
+      var e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmtFn(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  // ==================== ภาพรวมตลาด ====================
+  var OVERVIEW_LIST = "gainers";
+  async function renderMarketOverview() {
+    var el = document.getElementById("featuredContent");
+    el.innerHTML = '<div class="spinner"></div>';
+    var d;
+    try { d = await api("/api/market-overview"); } catch (e) { el.innerHTML = '<div class="empty-state">โหลดภาพรวมตลาดไม่สำเร็จ</div>'; return; }
+    var h = "";
+
+    // ดัชนี SET + ความกว้างของตลาด
+    var total = d.up + d.down + d.unchanged || 1;
+    h += '<div class="index-card pop-in">';
+    if (d.index) {
+      h += '<div class="row1"><div><div class="nm">ดัชนี SET · ' + thDate(d.index.date, true) + '</div>' +
+        '<div class="val">' + Number(d.index.value).toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</div>' +
+        '<div class="' + cls(d.index.change) + '" style="font-family:var(--font-head)">' + signed(d.index.change, 2) + ' (' + signed(d.index.changePct, 2) + '%)</div></div>' +
+        '<div style="width:120px;height:52px">' + sparkSvg(d.index.spark, 120, 52).replace('class="spark"', 'style="width:120px;height:52px"') + '</div></div>';
+    } else {
+      h += '<div class="nm">ดัชนี SET</div><div class="hint-text" style="margin:4px 0 0">ข้อมูลดัชนีจะแสดงหลังรอบอัปเดตข้อมูลถัดไป</div>';
+    }
+    h += '<div class="breadth"><i style="width:' + (d.up / total * 100) + '%;background:var(--accent)"></i><i style="width:' + (d.unchanged / total * 100) +
+      '%;background:var(--text-muted)"></i><i style="width:' + (d.down / total * 100) + '%;background:var(--danger)"></i></div>' +
+      '<div class="breadth-lbl"><span class="up">▲ ขึ้น ' + d.up + '</span><span class="flat">• เท่าเดิม ' + d.unchanged + '</span><span class="down">▼ ลง ' + d.down + '</span></div>' +
+      '<div class="hint-text" style="margin-top:8px">มูลค่าซื้อขายรวมวันนี้ ' + bigNum(d.totalTurnover) + ' บาท</div></div>';
+    h += '<div class="learn-tip">💡<div><b>ความกว้างของตลาด</b> คือจำนวนหุ้นที่ขึ้นเทียบกับหุ้นที่ลง ถ้าหุ้นส่วนใหญ่ขึ้น แปลว่าบรรยากาศตลาดโดยรวมดี แม้ดัชนีจะขยับไม่มากก็ตาม</div></div>';
+
+    // แผนที่ความร้อนรายกลุ่มธุรกิจ
+    h += '<div class="section-head">🔥 กลุ่มธุรกิจวันนี้ <span class="sub">แตะเพื่อดูหุ้นในกลุ่ม</span></div><div class="heatmap">';
+    d.sectors.forEach(function (s) {
+      var x = s.changePct, a = Math.min(1, Math.abs(x) / 2) * 0.75 + 0.15;
+      var bg = x > 0 ? "rgba(46,229,157," + a + ")" : x < 0 ? "rgba(255,92,122," + a + ")" : "rgba(112,121,163,.3)";
+      var si = sectorInfo(s.sector);
+      h += '<div class="heat" data-sector="' + esc(s.sector) + '" style="background:' + bg + '">' +
+        '<div class="hn">' + si.em + ' ' + esc(si.th) + '</div><div class="hv">' + signed(x, 2) + '%</div>' +
+        '<div class="hc">▲' + s.up + ' ▼' + s.down + ' จาก ' + s.count + ' ตัว</div></div>';
+    });
+    h += '</div>';
+
+    // รายการจัดอันดับ
+    h += '<div class="section-head">🏁 จัดอันดับวันนี้</div>' +
+      '<div class="mini-tabs" id="ovTabs">' +
+      '<button data-l="gainers">🚀 ขึ้นแรง</button><button data-l="losers">📉 ลงแรง</button>' +
+      '<button data-l="active">🔥 คึกคัก</button><button data-l="dividend">🎁 ปันผลสูง</button></div>' +
+      '<div class="card" id="ovList" style="padding:6px"></div>' +
+      '<div class="hint-text" id="ovNote"></div>';
+
+    // หุ้นที่ติดตาม
+    var watched = Object.keys(STOCKS).filter(function (t) { return WATCH[t]; });
+    if (watched.length) {
+      h += '<div class="section-head">⭐ หุ้นที่คุณติดตาม</div><div class="card" style="padding:6px">';
+      watched.slice(0, 10).forEach(function (t) {
+        var s = STOCKS[t];
+        h += rankRowHtml(null, t, s.sector, shortName(s), fmt2(s.price), chgPill(dayChange(s)));
+      });
+      h += '</div>';
+    }
+    el.innerHTML = h;
+
+    function drawList() {
+      var list = d[OVERVIEW_LIST] || [];
+      var box = document.getElementById("ovList");
+      document.querySelectorAll("#ovTabs button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-l") === OVERVIEW_LIST); });
+      if (!list.length) { box.innerHTML = '<div class="empty-state" style="padding:18px">ยังไม่มีข้อมูล</div>'; return; }
+      box.innerHTML = list.map(function (x, i) {
+        var s = STOCKS[x.ticker] || {};
+        var right = OVERVIEW_LIST === "active" ? '<b>' + bigNum(x.turnover) + '</b>' + chgPill(x.changePct)
+          : OVERVIEW_LIST === "dividend" ? '<b>' + x.dy.toFixed(2) + '%</b><span class="flat">ต่อปี</span>'
+          : '<b>' + fmt2(x.price) + '</b>' + chgPill(x.changePct);
+        return rankRowHtml(i + 1, x.ticker, x.sector, shortName(s), null, right);
+      }).join("");
+      var notes = {
+        gainers: "จัดอันดับเฉพาะหุ้นที่มีมูลค่าซื้อขายวันนี้อย่างน้อย 1 ล้านบาท เพราะหุ้นที่ซื้อขายน้อยราคามักกระโดดแรงผิดปกติ",
+        losers: "หุ้นที่ลงแรงอาจมีข่าวร้าย หรืออาจเป็นวันขึ้นเครื่องหมาย XD (ราคาปรับลงตามเงินปันผลที่จ่าย) ลองดูข่าวก่อนตัดสินใจ",
+        active: "มูลค่าซื้อขาย (บาท) สูง = มีคนสนใจมาก ซื้อขายง่าย ราคาไม่ค่อยกระโดด",
+        dividend: "อัตราปันผลย้อนหลัง 12 เดือน ไม่ได้รับประกันว่าปีหน้าจะได้เท่าเดิม ปันผลสูงผิดปกติอาจเพราะราคาหุ้นร่วงหนัก"
+      };
+      document.getElementById("ovNote").textContent = notes[OVERVIEW_LIST];
+      bindRankRows(box);
+    }
+    document.querySelectorAll("#ovTabs button").forEach(function (b) {
+      b.addEventListener("click", function () { OVERVIEW_LIST = b.getAttribute("data-l"); drawList(); });
+    });
+    drawList();
+    bindRankRows(el);
+    el.querySelectorAll(".heat").forEach(function (hc) {
+      hc.addEventListener("click", function () {
+        activeSector = hc.getAttribute("data-sector");
+        document.getElementById("sortSelect").value = "gain";
+        renderSectorFilters();
+        switchTab("market");
+      });
+    });
+  }
+  function rankRowHtml(rank, ticker, sector, sub, price, right) {
+    return '<div class="rank-row" data-t="' + esc(ticker) + '">' + (rank != null ? '<div class="rk">' + rank + '</div>' : '') +
+      tokenHtml(ticker, sector, true) + '<div class="mid"><b>' + esc(ticker) + '</b><span>' + esc(sub || sectorTh(sector)) + '</span></div>' +
+      '<div class="rt">' + (price != null ? '<b>' + price + '</b>' : '') + right + '</div></div>';
+  }
+  function bindRankRows(root) {
+    root.querySelectorAll(".rank-row[data-t]").forEach(function (r) {
+      if (r._bound) return; r._bound = true;
+      r.addEventListener("click", function () { var t = r.getAttribute("data-t"); if (STOCKS[t]) openDetail(t); });
+    });
+  }
+
+  // ==================== ตรวจสุขภาพหุ้น ====================
+  var HEALTH = {};
+  async function loadHealth(ticker) {
+    var box = document.getElementById("paneHealth");
+    if (!HEALTH[ticker]) {
+      box.innerHTML = '<div class="spinner"></div>';
+      try { HEALTH[ticker] = await api("/api/stocks/" + encodeURIComponent(ticker) + "/health"); }
+      catch (e) { box.innerHTML = '<div class="empty-state">โหลดข้อมูลไม่สำเร็จ</div>'; return; }
+    }
+    if (currentTicker === ticker) renderHealth(HEALTH[ticker]);
+  }
+  function radarSvg(cards, size) {
+    var n = cards.length, cx = size / 2, cy = size / 2 + 4, R = size / 2 - 26;
+    function pt(i, r) { var a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }
+    var g = '<svg width="' + size + '" height="' + (size + 8) + '" viewBox="0 0 ' + size + ' ' + (size + 8) + '">';
+    for (var lv = 1; lv <= 5; lv++) {
+      var ring = []; for (var i = 0; i < n; i++) ring.push(pt(i, R * lv / 5).map(function (v) { return v.toFixed(1); }).join(","));
+      g += '<polygon points="' + ring.join(" ") + '" fill="' + (lv === 5 ? "rgba(124,92,255,.06)" : "none") + '" stroke="#2b3866" stroke-width="1"/>';
+    }
+    var poly = [];
+    cards.forEach(function (c, i) {
+      var e = pt(i, R); g += '<line x1="' + cx + '" y1="' + cy + '" x2="' + e[0].toFixed(1) + '" y2="' + e[1].toFixed(1) + '" stroke="#2b3866"/>';
+      poly.push(pt(i, R * Math.max(0.15, (c.score || 0) / 5)).map(function (v) { return v.toFixed(1); }).join(","));
+    });
+    g += '<polygon points="' + poly.join(" ") + '" fill="rgba(124,92,255,.35)" stroke="#b46cff" stroke-width="2" stroke-linejoin="round"/>';
+    cards.forEach(function (c, i) {
+      var p = pt(i, R * Math.max(0.15, (c.score || 0) / 5));
+      var col = c.grade === "good" ? "#2ee59d" : c.grade === "mid" ? "#ffc94a" : c.grade === "bad" ? "#ff5c7a" : "#7079a3";
+      g += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4" fill="' + col + '" stroke="#0a0f1f" stroke-width="1.5"/>';
+      var l = pt(i, R + 15);
+      g += '<text x="' + l[0].toFixed(1) + '" y="' + (l[1] + 5).toFixed(1) + '" text-anchor="middle" font-size="15">' + c.icon + '</text>';
+    });
+    return g + '</svg>';
+  }
+  function pipsHtml(score, grade) {
+    var h = '<span class="pips ' + grade + '">';
+    for (var i = 1; i <= 5; i++) h += '<i class="' + (score != null && i <= score ? "on" : "") + '"></i>';
+    return h + '</span>';
+  }
+  function renderHealth(hd) {
+    var box = document.getElementById("paneHealth");
+    var s = STOCKS[hd.ticker] || {};
+    var ov = hd.overall;
+    var ovGrade = ov == null ? "na" : ov >= 3.8 ? "good" : ov >= 2.8 ? "mid" : "bad";
+    var ovText = ov == null ? "ข้อมูลยังไม่พอ" : ov >= 3.8 ? "แข็งแรงดี" : ov >= 2.8 ? "พอใช้ มีจุดต้องระวัง" : "มีจุดอ่อนหลายด้าน";
+    var h = '<div class="card pop-in"><div class="health-top">' + radarSvg(hd.cards, 168) +
+      '<div><div class="hint-text" style="margin:0">คะแนนเฉลี่ย 6 ด้าน</div><div class="health-score">' + (ov != null ? ov.toFixed(1) : "-") + '<small>/5</small></div>' +
+      '<span class="lvl-badge ' + ovGrade + '">' + ovText + '</span>' +
+      '<div class="hint-text">เทียบกับหุ้นกลุ่ม' + esc(sectorTh(hd.sector)) + ' ' + hd.sectorCount + ' ตัว</div></div></div></div>';
+
+    var ex = hd.extra || {};
+    if (ex.range52) {
+      h += '<div class="h-card"><div class="hd"><div class="ic">📏</div><div class="tt"><b>ราคาเทียบช่วง 1 ปี</b><span>ตอนนี้อยู่ที่ ' + Math.round(ex.range52.pos) + '% ของช่วงต่ำสุด-สูงสุด</span></div></div>' +
+        '<div class="range52"><div class="dot" style="left:' + Math.max(0, Math.min(100, ex.range52.pos)) + '%"></div></div>' +
+        '<div class="range52-lbl"><span>ต่ำสุด ' + fmt2(ex.range52.low) + '</span><span>สูงสุด ' + fmt2(ex.range52.high) + '</span></div>' +
+        '<div class="chip-row" style="margin-top:10px">' +
+        (ex.ret1y != null ? '<span class="chip ' + (ex.ret1y >= 0 ? "good" : "bad") + '">1 ปี ' + signed(ex.ret1y, 1) + '%</span>' : '') +
+        (ex.ret1m != null ? '<span class="chip ' + (ex.ret1m >= 0 ? "good" : "bad") + '">1 เดือน ' + signed(ex.ret1m, 1) + '%</span>' : '') +
+        (ex.trend ? '<span class="chip ' + (ex.trend === "up" ? "good" : ex.trend === "down" ? "bad" : "mid") + '">' + (ex.trend === "up" ? "📈 แนวโน้มขาขึ้น" : ex.trend === "down" ? "📉 แนวโน้มขาลง" : "↔️ แกว่งตัว") + '</span>' : '') +
+        (ex.liquidity ? '<span class="chip ' + (ex.liquidity === "high" ? "good" : ex.liquidity === "mid" ? "mid" : "bad") + '">💧 สภาพคล่อง' + (ex.liquidity === "high" ? "สูง" : ex.liquidity === "mid" ? "ปานกลาง" : "ต่ำ") + '</span>' : '') +
+        '</div>' +
+        '<details><summary>อ่านค่าเหล่านี้อย่างไร?</summary><p>' +
+        '<b>ช่วง 1 ปี</b> ถ้าจุดอยู่ใกล้ฝั่งขวา ราคาใกล้จุดสูงสุดของปี ถ้าอยู่ฝั่งซ้าย ราคาใกล้จุดต่ำสุด<br>' +
+        '<b>แนวโน้ม</b> ดูจากราคาเทียบเส้นค่าเฉลี่ย 50 วัน (' + (ex.ma50 ? fmt2(ex.ma50) : "-") + ') และ 200 วัน (' + (ex.ma200 ? fmt2(ex.ma200) : "-") + ') ถ้าราคา > MA50 > MA200 ถือเป็นขาขึ้น<br>' +
+        '<b>สภาพคล่อง</b> มูลค่าซื้อขายเฉลี่ย 20 วัน ' + bigNum(ex.avgTurnover20) + ' บาท/วัน ถ้าต่ำ ซื้อหรือขายจำนวนมากอาจได้ราคาไม่ดี</p></details></div>';
+    }
+
+    hd.cards.forEach(function (c) {
+      var lbl = c.grade === "good" ? "ดี" : c.grade === "mid" ? "ปานกลาง" : c.grade === "bad" ? "ควรระวัง" : "ไม่มีข้อมูล";
+      h += '<div class="h-card"><div class="hd"><div class="ic">' + c.icon + '</div><div class="tt"><b>' + esc(c.title) + '</b><span>' + esc(c.value) + '</span></div>' +
+        '<div style="text-align:right">' + pipsHtml(c.score, c.grade) + '<div><span class="lvl-badge ' + c.grade + '" style="margin-top:4px">' + lbl + '</span></div></div></div>' +
+        '<div class="tx">' + esc(c.text) + '</div>' +
+        '<details><summary>📚 เรียนรู้เพิ่ม</summary><p>' + esc(c.learn) + '</p></details></div>';
+    });
+    if (hd.isFinancial) h += '<div class="note-card">🏦 หุ้นนี้อยู่ในธุรกิจการเงิน (ธนาคาร/ประกัน/สินเชื่อ/กองทรัสต์) ซึ่งโครงสร้างงบต่างจากบริษัททั่วไป ควรเทียบกับหุ้นประเภทเดียวกันเป็นหลัก</div>';
+    h += '<div class="disclaimer">คะแนนคำนวณจากเกณฑ์อย่างง่ายเพื่อช่วยฝึกอ่านตัวเลข ไม่ใช่คำแนะนำให้ซื้อหรือขาย<br>นักลงทุนจริงต้องดูข่าว แผนธุรกิจ และอนาคตของบริษัทประกอบเสมอ</div>';
+    box.innerHTML = h;
+  }
+
+  // ==================== วิเคราะห์พอร์ต ====================
+  function donutSvg(items, size) {
+    var r = size / 2 - 10, cx = size / 2, cy = size / 2, C = 2 * Math.PI * r, off = 0;
+    var g = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#1c2647" stroke-width="18"/>';
+    items.forEach(function (it) {
+      var len = Math.max(0, it.pct) / 100 * C;
+      if (len <= 0) return;
+      var si = sectorInfo(it.sector);
+      g += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + (it.isCash ? "#4b5563" : si.c1) + '" stroke-width="18" stroke-dasharray="' +
+        Math.max(0, len - 2).toFixed(1) + ' ' + (C - Math.max(0, len - 2)).toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '" transform="rotate(-90 ' + cx + ' ' + cy + ')"/>';
+      off += len;
+    });
+    return g + '</svg>';
+  }
+  async function loadPortfolioAnalysis() {
+    var box = document.getElementById("portfolioAnalysis");
+    box.innerHTML = '<div class="spinner"></div>';
+    var a;
+    try { a = await api("/api/portfolio/analysis"); } catch (e) { box.innerHTML = ""; return; }
+    var h = '<div class="section-head">🔬 วิเคราะห์พอร์ต</div>';
+
+    // สัดส่วนการลงทุน
+    h += '<div class="card"><div style="font-family:var(--font-head);margin-bottom:8px">🍩 เงินของคุณอยู่ที่ไหนบ้าง</div><div style="display:flex;gap:14px;align-items:center">' +
+      '<div style="position:relative;flex-shrink:0">' + donutSvg(a.allocation, 130) +
+      '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-family:var(--font-head);font-size:18px">' + (100 - a.cashPct).toFixed(0) + '%</div><div style="font-size:10px;color:var(--text-muted)">ลงทุนในหุ้น</div></div></div>' +
+      '<div style="flex:1;min-width:0">';
+    a.allocation.slice(0, 7).forEach(function (it) {
+      var si = sectorInfo(it.sector);
+      h += '<div style="display:flex;align-items:center;gap:6px;font-size:12px;padding:3px 0"><i style="width:10px;height:10px;border-radius:3px;flex-shrink:0;background:' + (it.isCash ? "#4b5563" : si.c1) + '"></i>' +
+        '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + si.em + ' ' + esc(si.th) + '</span><b style="font-family:var(--font-head);font-weight:500">' + it.pct.toFixed(1) + '%</b></div>';
+    });
+    h += '</div></div></div>';
+
+    if (!a.holdings.length) {
+      h += '<div class="note-card">ยังไม่มีหุ้นในพอร์ต เมื่อเริ่มซื้อหุ้น ระบบจะวิเคราะห์การกระจายความเสี่ยงและระดับความเสี่ยงให้ที่นี่</div>';
+    } else {
+      // การกระจายความเสี่ยง
+      var dv = a.diversification;
+      var dvText = dv.level === "good" ? "กระจายดี ถ้าหุ้นตัวใดตัวหนึ่งร่วง พอร์ตไม่เสียหายมาก" :
+        dv.level === "mid" ? "กระจายพอใช้ ลองเพิ่มหุ้นต่างกลุ่มธุรกิจเพื่อลดความเสี่ยง" : "กระจุกตัวสูง ผลตอบแทนขึ้นกับหุ้นไม่กี่ตัว";
+      h += '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-family:var(--font-head)">🧩 การกระจายความเสี่ยง</div>' +
+        '<div style="font-family:var(--font-head);font-size:22px">' + dv.score + '<small style="font-size:12px;color:var(--text-muted)">/100</small></div></div>' +
+        '<div class="meter ' + dv.level + '" style="margin:8px 0"><i style="width:' + dv.score + '%"></i></div>' +
+        '<div class="tx" style="font-size:12.5px;color:var(--text-secondary);line-height:1.65">' + dvText + '</div>' +
+        '<div class="chip-row" style="margin-top:8px"><span class="chip">📦 ' + dv.holdings + ' ตัว</span><span class="chip">🗂️ ' + dv.sectors + ' กลุ่มธุรกิจ</span>' +
+        '<span class="chip ' + (dv.maxWeight > 40 ? "bad" : dv.maxWeight > 25 ? "mid" : "good") + '">ตัวใหญ่สุด ' + esc(dv.maxTicker) + ' ' + dv.maxWeight.toFixed(0) + '% ของหุ้น</span></div></div>';
+
+      // ระดับความเสี่ยง
+      if (a.risk) {
+        var rk = a.risk;
+        var rkText = rk.level === "low" ? "ต่ำ" : rk.level === "mid" ? "ปานกลาง" : "สูง";
+        var rkPct = Math.min(100, rk.portfolioVolatility / 45 * 100);
+        h += '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-family:var(--font-head)">🎢 ระดับความเสี่ยงของพอร์ต</div><span class="lvl-badge ' + rk.level + '">' + rkText + '</span></div>' +
+          '<div class="meter ' + (rk.level === "low" ? "good" : rk.level === "mid" ? "mid" : "bad") + '" style="margin:10px 0 6px"><i style="width:' + Math.max(4, rkPct) + '%"></i></div>' +
+          '<div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-muted)"><span>ต่ำ</span><span>ปานกลาง</span><span>สูง</span></div>' +
+          '<div class="tx" style="font-size:12.5px;color:var(--text-secondary);line-height:1.65;margin-top:8px">พอร์ตของคุณผันผวนประมาณ ±' + rk.portfolioVolatility.toFixed(0) + '% ต่อปี ' +
+          '(หุ้นที่ถือผันผวนเฉลี่ย ' + rk.stockVolatility.toFixed(0) + '% แต่เงินสด ' + a.cashPct.toFixed(0) + '% ช่วยลดความเสี่ยงลง) · ในวันที่แย่ราว 1 ใน 100 วัน พอร์ตอาจลดลงประมาณ ' +
+          Math.abs(rk.worstDay).toFixed(1) + '% (~' + fmt(Math.abs(rk.worstDay) / 100 * a.total) + ' บาท)</div></div>';
+      }
+    }
+
+    // กำไรขาดทุนแยกที่มา
+    h += '<div class="card"><div style="font-family:var(--font-head);margin-bottom:4px">🧾 กำไรขาดทุนมาจากไหน</div>' +
+      '<div class="kv-row"><span>📈 กำไร/ขาดทุนจากหุ้นที่ยังถืออยู่</span><span class="' + cls(a.unrealized) + '">' + (a.unrealized >= 0 ? "+" : "") + fmt(a.unrealized) + '</span></div>' +
+      '<div class="kv-row"><span>💵 กำไร/ขาดทุนจากหุ้นที่ขายไปแล้ว</span><span class="' + cls(a.realized) + '">' + (a.realized >= 0 ? "+" : "") + fmt(a.realized) + '</span></div>' +
+      '<div class="kv-row"><span>🎁 เงินปันผลที่ได้รับแล้ว</span><span class="up">+' + fmt(a.dividendsReceived) + '</span></div>' +
+      '<div class="kv-row"><span>🧾 ค่าคอมมิชชั่นที่จ่ายไป (' + a.tradeCount + ' ครั้ง)</span><span class="down">-' + fmt(a.fees) + '</span></div>' +
+      '<div class="kv-row"><span>🔮 ปันผลที่คาดว่าจะได้ต่อปี</span><span>' + fmt(a.expectedDividend) + ' บาท</span></div>' +
+      '<div class="hint-text">กำไรจากหุ้นที่ยังถืออยู่เป็นแค่ "กำไรบนกระดาษ" จะเกิดขึ้นจริงก็ต่อเมื่อขาย ส่วนค่าคอมมิชชั่นทำให้การซื้อขายบ่อยๆ กินกำไรไปเรื่อยๆ</div></div>';
+
+    // เทียบกับดัชนี SET
+    if (a.benchmark) {
+      var bm = a.benchmark, win = bm.portReturn >= bm.setReturn;
+      h += '<div class="card"><div style="font-family:var(--font-head);margin-bottom:8px">⚔️ คุณ vs ตลาด (ดัชนี SET)</div>' +
+        '<div class="stat-grid" style="margin-bottom:8px"><div class="stat-card"><div class="l">พอร์ตของคุณ</div><div class="v ' + cls(bm.portReturn) + '">' + signed(bm.portReturn, 2) + '%</div></div>' +
+        '<div class="stat-card"><div class="l">ดัชนี SET</div><div class="v ' + cls(bm.setReturn) + '">' + signed(bm.setReturn, 2) + '%</div></div></div>';
+      if (bm.series.length >= 2) h += vsChartSvg(bm.series);
+      h += '<div class="tx" style="font-size:12.5px;line-height:1.65;color:var(--text-secondary)">' +
+        (win ? "🎉 ตั้งแต่ " + thDate(bm.since, true) + " พอร์ตของคุณทำผลงานได้ดีกว่าตลาด" : "ตั้งแต่ " + thDate(bm.since, true) + " พอร์ตของคุณยังตามหลังตลาดอยู่ ไม่เป็นไร นักลงทุนมืออาชีพหลายคนก็ชนะตลาดได้ยาก") +
+        '</div><div class="hint-text">ดัชนี SET คือค่าเฉลี่ยราคาหุ้นทั้งตลาด ถ้าซื้อกองทุนดัชนีก็จะได้ผลตอบแทนใกล้เคียงเส้นนี้ จึงใช้เป็น "คู่แข่ง" มาตรฐาน</div></div>';
+    }
+    box.innerHTML = h;
+  }
+  function vsChartSvg(series) {
+    var W = 320, H = 110, P = 6;
+    var vals = []; series.forEach(function (p) { vals.push(p.port, p.set); });
+    var min = Math.min.apply(null, vals.concat([0])), max = Math.max.apply(null, vals.concat([0])), span = (max - min) || 1;
+    function X(i) { return P + i / (series.length - 1) * (W - 2 * P); }
+    function Y(v) { return P + (max - v) / span * (H - 2 * P); }
+    var pp = series.map(function (p, i) { return X(i).toFixed(1) + "," + Y(p.port).toFixed(1); }).join(" ");
+    var ps = series.map(function (p, i) { return X(i).toFixed(1) + "," + Y(p.set).toFixed(1); }).join(" ");
+    return '<div class="fin-legend"><span><i style="background:#b46cff"></i>พอร์ตของคุณ</span><span><i style="background:#3dd5ff"></i>ดัชนี SET</span></div>' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block;margin-bottom:8px"><line x1="0" x2="' + W + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" stroke="#2b3866" stroke-dasharray="3 3"/>' +
+      '<polyline points="' + ps + '" fill="none" stroke="#3dd5ff" stroke-width="2" stroke-linejoin="round"/>' +
+      '<polyline points="' + pp + '" fill="none" stroke="#b46cff" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+  }
+
   var tabButtons = document.querySelectorAll("#view-student .tab-btn");
   tabButtons.forEach(function (btn) {
     btn.addEventListener("click", function () { switchTab(btn.getAttribute("data-tab")); });
@@ -795,7 +1402,8 @@
     }
     if (name === "portfolio") loadPortfolio();
     if (name === "history") loadHistory();
-    if (name === "featured") renderFeatured();
+    if (name === "featured") renderMarketOverview();
+    window.scrollTo(0, 0);
     if (name === "ranking") loadRanking();
     if (name === "report") loadReport();
   }
@@ -820,7 +1428,7 @@
     list.forEach(function (sec) {
       var pill = document.createElement("button");
       pill.className = "filter-pill" + (sec === activeSector ? " active" : "");
-      pill.textContent = sec;
+      pill.textContent = (sec === "ทั้งหมด" || sec === WATCH_FILTER) ? sec : (sectorInfo(sec).em + " " + sectorTh(sec));
       pill.addEventListener("click", function () {
         activeSector = sec;
         renderSectorFilters();
@@ -833,8 +1441,10 @@
   document.getElementById("stockSearch").addEventListener("input", renderMarket);
   document.getElementById("sortSelect").addEventListener("change", renderMarket);
 
-  function renderMarket() {
+  var MARKET_LIMIT = 60;
+  function renderMarket(keepLimit) {
     var el = document.getElementById("stockList");
+    if (keepLimit !== true) MARKET_LIMIT = 60;
     el.innerHTML = "";
 
     var query = (document.getElementById("stockSearch").value || "").trim().toLowerCase();
@@ -852,11 +1462,12 @@
     tickers.sort(function (a, b) {
       var sa = STOCKS[a], sb = STOCKS[b];
       switch (sortBy) {
-        case "gain": return changePercent(sb) - changePercent(sa);
-        case "loss": return changePercent(sa) - changePercent(sb);
+        case "gain": return dayChange(sb) - dayChange(sa);
+        case "loss": return dayChange(sa) - dayChange(sb);
+        case "active": return (sb.turnover || 0) - (sa.turnover || 0);
         case "pe_low":
-          if (sa.peRatio == null) return 1;
-          if (sb.peRatio == null) return -1;
+          if (sa.peRatio == null || sa.peRatio <= 0) return 1;
+          if (sb.peRatio == null || sb.peRatio <= 0) return -1;
           return sa.peRatio - sb.peRatio;
         case "div_high": return (sb.dividendYield || 0) - (sa.dividendYield || 0);
         case "cap_high": return (sb.marketCap || 0) - (sa.marketCap || 0);
@@ -864,93 +1475,35 @@
       }
     });
 
+    document.getElementById("marketCount").textContent = tickers.length.toLocaleString("th-TH") + " ตัว";
     if (tickers.length === 0) {
       el.innerHTML = activeSector === WATCH_FILTER
-        ? '<div class="no-results">ยังไม่ได้ติดตามหุ้นตัวไหน<br>กดปุ่ม ☆ ติดตาม ในหน้ารายละเอียดหุ้นเพื่อเพิ่ม</div>'
-        : '<div class="no-results">ไม่พบหุ้นที่ตรงกับเงื่อนไขนี้</div>';
+        ? '<div class="no-results"><span class="big">⭐</span>ยังไม่ได้ติดตามหุ้นตัวไหน<br>กดปุ่ม ☆ ติดตาม ในหน้ารายละเอียดหุ้นเพื่อเพิ่ม</div>'
+        : '<div class="no-results"><span class="big">🔍</span>ไม่พบหุ้นที่ตรงกับเงื่อนไขนี้</div>';
       return;
     }
 
-    tickers.forEach(function (ticker) {
+    var html = "";
+    tickers.slice(0, MARKET_LIMIT).forEach(function (ticker) {
       var s = STOCKS[ticker];
-      var chg = changePercent(s);
-      var up = chg >= 0;
-      var row = document.createElement("div");
-      row.className = "stock-row";
-      row.innerHTML =
-        '<div><div class="name">' + ticker + (WATCH[ticker] ? '<span class="star">★</span>' : '') + '</div><div class="sub">' + esc(s.nameTh ? s.nameTh.replace(/^(บริษัท|ธนาคาร)\s*/, "").replace(/\s*จำกัด \(มหาชน\)$/, "") : s.name) + '</div></div>' +
-        '<div><div class="price">' + fmt2(s.price) + '</div><div class="chg ' + (up ? "up" : "down") + '">' + (up ? "+" : "") + chg.toFixed(2) + '%</div></div>';
-      row.addEventListener("click", function () { openDetail(ticker); });
-      el.appendChild(row);
+      var metric = sortBy === "div_high" && s.dividendYield != null ? '<span class="chg-pill flat">ปันผล ' + s.dividendYield.toFixed(2) + '%</span>'
+        : sortBy === "pe_low" && s.peRatio != null ? '<span class="chg-pill flat">P/E ' + s.peRatio.toFixed(1) + '</span>'
+        : sortBy === "active" && s.turnover ? '<span class="chg-pill flat">' + bigNum(s.turnover) + '</span>'
+        : chgPill(dayChange(s));
+      html += '<div class="stock-row" data-t="' + esc(ticker) + '">' + tokenHtml(ticker, s.sector) +
+        '<div class="info"><div class="name">' + esc(ticker) + (WATCH[ticker] ? '<span class="star">★</span>' : '') + '</div><div class="sub">' + esc(shortName(s)) + '</div></div>' +
+        sparkSvg((s.history && s.history["1M"]) || [], 54, 26) +
+        '<div class="right"><div class="price">' + fmt2(s.price) + '</div>' + metric + '</div></div>';
     });
-  }
-
-  function featuredRow(ticker, metricLabel) {
-    var s = STOCKS[ticker];
-    var row = document.createElement("div");
-    row.className = "featured-row";
-    row.innerHTML =
-      '<div class="f-left"><div><div class="f-ticker">' + ticker + '</div><div class="f-name">' + s.name + '</div></div></div>' +
-      '<div class="f-right"><div class="f-price">' + fmt2(s.price) + '</div><div class="f-metric">' + metricLabel + '</div></div>';
-    row.addEventListener("click", function () { openDetail(ticker); });
-    return row;
-  }
-
-  function renderFeatured() {
-    var el = document.getElementById("featuredContent");
-    el.innerHTML = "";
-    var all = Object.keys(STOCKS);
-    if (all.length === 0) { el.innerHTML = '<div class="no-results">ยังไม่มีข้อมูลหุ้น</div>'; return; }
-
-    function section(title, tickers, metricFn) {
-      var h = document.createElement("div");
-      h.className = "featured-section-title";
-      h.textContent = title;
-      el.appendChild(h);
-      if (tickers.length === 0) {
-        var empty = document.createElement("div");
-        empty.className = "no-results";
-        empty.style.padding = "10px";
-        empty.textContent = "ไม่มีข้อมูลเพียงพอ";
-        el.appendChild(empty);
-        return;
-      }
-      tickers.forEach(function (t) {
-        var row = featuredRow(t, metricFn(STOCKS[t]));
-        row.querySelector(".f-metric").className += (metricFn(STOCKS[t]).indexOf("+") === 0 ? " up" : (metricFn(STOCKS[t]).indexOf("-") === 0 ? " down" : ""));
-        el.appendChild(row);
-      });
+    if (tickers.length > MARKET_LIMIT) {
+      html += '<button class="btn btn-secondary load-more" id="btnMoreStocks">แสดงเพิ่ม (' + (tickers.length - MARKET_LIMIT).toLocaleString("th-TH") + ' ตัว)</button>';
     }
-
-    var watched = all.filter(function (t) { return WATCH[t]; });
-    if (watched.length) {
-      section("⭐ หุ้นที่คุณติดตาม", watched.slice(0, 8), function (s) {
-        var c = changePercent(s); return (c >= 0 ? "+" : "") + c.toFixed(2) + "%";
-      });
-    }
-
-    var byGain = all.slice().sort(function (a, b) { return changePercent(STOCKS[b]) - changePercent(STOCKS[a]); });
-    section("🚀 เปลี่ยนแปลงมากสุด (ขึ้น) — 1 เดือน", byGain.slice(0, 5), function (s) {
-      var c = changePercent(s); return (c >= 0 ? "+" : "") + c.toFixed(2) + "%";
+    el.innerHTML = html;
+    el.querySelectorAll(".stock-row").forEach(function (row) {
+      row.addEventListener("click", function () { openDetail(row.getAttribute("data-t")); });
     });
-
-    var byLoss = all.slice().sort(function (a, b) { return changePercent(STOCKS[a]) - changePercent(STOCKS[b]); });
-    section("📉 เปลี่ยนแปลงมากสุด (ลง) — 1 เดือน", byLoss.slice(0, 5), function (s) {
-      var c = changePercent(s); return (c >= 0 ? "+" : "") + c.toFixed(2) + "%";
-    });
-
-    var byDiv = all.filter(function (t) { return STOCKS[t].dividendYield != null; })
-      .sort(function (a, b) { return STOCKS[b].dividendYield - STOCKS[a].dividendYield; });
-    section("💰 ปันผลสูงสุด", byDiv.slice(0, 5), function (s) {
-      return s.dividendYield != null ? (s.dividendYield * 100).toFixed(2) + "%" : "-";
-    });
-
-    var byCap = all.filter(function (t) { return STOCKS[t].marketCap != null; })
-      .sort(function (a, b) { return STOCKS[b].marketCap - STOCKS[a].marketCap; });
-    section("🏢 มูลค่าตลาดสูงสุด", byCap.slice(0, 5), function (s) {
-      if (s.marketCap == null) return "-";
-      return (s.marketCap / 1e9).toFixed(1) + " พันล้าน";
-    });
+    var more = document.getElementById("btnMoreStocks");
+    if (more) more.addEventListener("click", function () { MARKET_LIMIT += 100; renderMarket(true); });
   }
 
   var currentTicker = null, currentRange = "1M", tradeMode = "buy";
@@ -1073,7 +1626,7 @@
     var base = (currentRange === "1D" && prevClose) ? prevClose : (s0 > 0 ? src.c[s0 - 1] : (o[0] || c[0]));
     var last = c[n - 1];
     var up = last >= base;
-    var colUp = "#34d399", colDown = "#f87171", col = up ? colUp : colDown;
+    var colUp = "#2ee59d", colDown = "#ff5c7a", col = up ? colUp : colDown;
 
     var ma20 = null, ma50 = null;
     if (showMA && !sel.legacy) {
@@ -1103,11 +1656,11 @@
     niceTicks(lo, hi, 4).forEach(function (p) {
       var y = Y(p);
       if (y < PT - 1 || y > PT + priceH + 1) return;
-      el("line", { x1: 0, x2: plotW, y1: y, y2: y, stroke: "#2a2e37", "stroke-width": 0.5 }, grid);
-      var tx = el("text", { x: plotW + 5, y: y + 3.5, fill: "#676e7a", "font-size": 10 }, grid);
+      el("line", { x1: 0, x2: plotW, y1: y, y2: y, stroke: "#2b3866", "stroke-width": 0.5 }, grid);
+      var tx = el("text", { x: plotW + 5, y: y + 3.5, fill: "#7079a3", "font-size": 10 }, grid);
       tx.textContent = p >= 100 ? p.toFixed(0) : p >= 10 ? p.toFixed(1) : p.toFixed(2);
     });
-    el("line", { x1: 0, x2: plotW, y1: volTop - gap / 2, y2: volTop - gap / 2, stroke: "#2a2e37", "stroke-width": 0.5 }, grid);
+    el("line", { x1: 0, x2: plotW, y1: volTop - gap / 2, y2: volTop - gap / 2, stroke: "#2b3866", "stroke-width": 0.5 }, grid);
 
     // ป้ายวันที่แกนล่าง (~4 จุด)
     if (!sel.legacy) {
@@ -1118,7 +1671,7 @@
         if (sel.kind === "i") lbl = currentRange === "1D" ? t[idx].slice(11, 16) : thDate(t[idx].slice(0, 10));
         else if (sel.kind === "w" || currentRange === "1Y") lbl = TH_MONTHS[+t[idx].slice(5, 7) - 1] + " " + String(+t[idx].slice(0, 4) + 543).slice(2);
         else lbl = thDate(t[idx]);
-        var tl = el("text", { x: X(idx), y: H - 6, fill: "#676e7a", "font-size": 10, "text-anchor": "middle" }, svg);
+        var tl = el("text", { x: X(idx), y: H - 6, fill: "#7079a3", "font-size": 10, "text-anchor": "middle" }, svg);
         tl.textContent = lbl;
       }
     }
@@ -1163,15 +1716,15 @@
       if (p2.length > 1) el("polyline", { points: p2.join(" "), fill: "none", stroke: color, "stroke-width": 1.2, opacity: 0.9 }, svg);
     }
     if (ma20) maLine(ma20, "#fbbf24");
-    if (ma50) maLine(ma50, "#a78bfa");
+    if (ma50) maLine(ma50, "#c4a5ff");
 
     // เส้นชี้ (crosshair)
     var cross = el("g", { visibility: "hidden" }, svg);
     var cv = el("line", { y1: PT, y2: volTop + volH, stroke: "#9aa1ad", "stroke-width": 0.7, "stroke-dasharray": "2 2" }, cross);
     var ch = el("line", { x1: 0, x2: plotW, stroke: "#9aa1ad", "stroke-width": 0.7, "stroke-dasharray": "2 2" }, cross);
-    var dot = el("circle", { r: 3.5, fill: col, stroke: "#0e1013", "stroke-width": 1.5 }, cross);
+    var dot = el("circle", { r: 3.5, fill: col, stroke: "#0f1630", "stroke-width": 1.5 }, cross);
     var tagBg = el("rect", { x: plotW + 1, width: PR - 2, height: 16, rx: 3, fill: "#eef0f3" }, cross);
-    var tagTx = el("text", { x: plotW + PR / 2, "font-size": 10, "text-anchor": "middle", fill: "#0e1013", "font-weight": 600 }, cross);
+    var tagTx = el("text", { x: plotW + PR / 2, "font-size": 10, "text-anchor": "middle", fill: "#0f1630", "font-weight": 600 }, cross);
 
     CHART_STATE = { t: t, o: o, h: h, l: l, c: c, v: v, ma20: ma20, ma50: ma50, n: n, step: step, legacy: !!sel.legacy, kind: sel.kind,
       show: function (i4) {
@@ -1297,6 +1850,8 @@
     document.getElementById("paneOverview").hidden = name !== "overview";
     document.getElementById("paneCompany").hidden = name !== "company";
     document.getElementById("paneFin").hidden = name !== "fin";
+    document.getElementById("paneHealth").hidden = name !== "health";
+    if (name === "health" && currentTicker) loadHealth(currentTicker);
   }
 
   function renderDayChange(ticker) {
@@ -1314,11 +1869,14 @@
     var s = STOCKS[ticker];
     document.getElementById("dTicker").textContent = ticker;
     document.getElementById("dName").textContent = s.nameTh || s.name;
+    document.getElementById("dToken").innerHTML = tokenHtml(ticker, s.sector);
+    document.getElementById("dSector").textContent = sectorInfo(s.sector).em + " " + sectorTh(s.sector);
+    document.getElementById("paneHealth").innerHTML = "";
     document.getElementById("dPrice").textContent = fmt2(s.price);
     document.getElementById("dDayChg").innerHTML = "";
     document.getElementById("dPE").textContent = s.peRatio != null ? s.peRatio.toFixed(1) + " เท่า" : "ไม่มีข้อมูล";
     document.getElementById("dPB").textContent = s.pbRatio != null ? s.pbRatio.toFixed(2) + " เท่า" : "ไม่มีข้อมูล";
-    document.getElementById("dDivYield").textContent = s.dividendYield != null ? (s.dividendYield * 100).toFixed(2) + "%" : "ไม่มีข้อมูล";
+    document.getElementById("dDivYield").textContent = s.dividendYield != null ? s.dividendYield.toFixed(2) + "% ต่อปี" : "ไม่มีข้อมูล";
     document.getElementById("dMktCap").textContent = s.marketCap != null ? bigNum(s.marketCap) + " บาท" : "ไม่มีข้อมูล";
     document.getElementById("qtyInput").value = 100;
     document.getElementById("reasonInput").value = "";
@@ -1473,18 +2031,18 @@
     function Y(v) { return PT + (max - v) / span * plotH; }
     var gw = W / years.length, bw = Math.min(26, gw * 0.3);
     var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block">';
-    svg += '<line x1="0" x2="' + W + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="#2a2e37" stroke-width="0.8"/>';
+    svg += '<line x1="0" x2="' + W + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="#2b3866" stroke-width="0.8"/>';
     years.forEach(function (y, i) {
       var cx = gw * (i + 0.5);
-      [[rev[i], "#60a5fa", -1], [ni[i], ni[i] != null && ni[i] < 0 ? "#f87171" : "#34d399", 1]].forEach(function (b) {
+      [[rev[i], "#60a5fa", -1], [ni[i], ni[i] != null && ni[i] < 0 ? "#ff5c7a" : "#2ee59d", 1]].forEach(function (b) {
         if (b[0] == null) return;
         var y0 = Y(Math.max(0, b[0])), y1 = Y(Math.min(0, b[0]));
         svg += '<rect x="' + (cx + (b[2] < 0 ? -bw - 1 : 1)) + '" y="' + y0 + '" width="' + bw + '" height="' + Math.max(1, y1 - y0) + '" rx="2" fill="' + b[1] + '"/>';
       });
-      svg += '<text x="' + cx + '" y="' + (H - 4) + '" fill="#676e7a" font-size="10" text-anchor="middle">' + y + '</text>';
+      svg += '<text x="' + cx + '" y="' + (H - 4) + '" fill="#7079a3" font-size="10" text-anchor="middle">' + y + '</text>';
     });
     svg += '</svg>';
-    return '<div class="fin-legend"><span><i style="background:#60a5fa"></i>รายได้รวม</span><span><i style="background:#34d399"></i>กำไรสุทธิ</span></div>' + svg;
+    return '<div class="fin-legend"><span><i style="background:#60a5fa"></i>รายได้รวม</span><span><i style="background:#2ee59d"></i>กำไรสุทธิ</span></div>' + svg;
   }
 
   document.getElementById("btnModeBuy").addEventListener("click", function () { setTradeMode("buy"); });
@@ -1510,6 +2068,27 @@
     updateTradeSummary();
   });
 
+  document.querySelectorAll("#qtyChips button").forEach(function (b) {
+    b.addEventListener("click", async function () {
+      var q = b.getAttribute("data-q");
+      var input = document.getElementById("qtyInput");
+      if (q !== "max") { input.value = q; updateTradeSummary(); return; }
+      try {
+        var p = await api("/api/portfolio");
+        var s = STOCKS[currentTicker];
+        if (tradeMode === "sell") {
+          var h = (p.holdings || []).filter(function (x) { return x.ticker === currentTicker; })[0];
+          input.value = h ? h.qty : 0;
+        } else {
+          var price = s.buyPrice != null ? s.buyPrice : s.price;
+          // ซื้อได้สูงสุดเป็นทวีคูณของ 100 หุ้น (1 ล็อต) หลังหักค่าคอมมิชชั่น
+          input.value = Math.max(0, Math.floor(p.cash / (price * 1.0015) / 100) * 100);
+        }
+        updateTradeSummary();
+      } catch (e) {}
+    });
+  });
+
   function updateTradeSummary() {
     var qty = parseInt(document.getElementById("qtyInput").value || "0", 10);
     var s = STOCKS[currentTicker];
@@ -1528,7 +2107,14 @@
     var qty = parseInt(document.getElementById("qtyInput").value || "0", 10);
     var reason = document.getElementById("reasonInput").value.trim();
     try {
-      await api("/api/trade", { method: "POST", body: JSON.stringify({ ticker: currentTicker, type: tradeMode, qty: qty, reason: reason }) });
+      var btnT = document.getElementById("btnConfirmTrade");
+      btnT.disabled = true;
+      try {
+        await api("/api/trade", { method: "POST", body: JSON.stringify({ ticker: currentTicker, type: tradeMode, qty: qty, reason: reason }) });
+      } finally { btnT.disabled = false; }
+      showToast(tradeMode === "buy" ? "🎉" : "💰", "<b>" + (tradeMode === "buy" ? "ซื้อ " : "ขาย ") + esc(currentTicker) + " สำเร็จ!</b><br>" +
+        qty.toLocaleString("th-TH") + " หุ้น · ดูผลได้ที่แท็บพอร์ต");
+      confetti();
       await refreshCash();
       document.getElementById("qtyInput").value = 100;
       document.getElementById("reasonInput").value = "";
@@ -1544,27 +2130,31 @@
       var p = await api("/api/portfolio");
       renderPortfolioData(p);
     } catch (e) {}
+    loadPortfolioAnalysis();
   }
 
   function renderPortfolioData(p) {
-    document.getElementById("pTotal").textContent = fmt(p.totalValue) + " บาท";
+    countUp(document.getElementById("pTotal"), p.totalValue, function (v) { return fmt(v) + " บาท"; });
     var pReturnEl = document.getElementById("pReturn");
-    pReturnEl.textContent = (p.totalReturnPercent >= 0 ? "+" : "") + p.totalReturnPercent.toFixed(2) + "%";
-    pReturnEl.className = "v " + (p.totalReturnPercent >= 0 ? "up" : "down");
-    document.getElementById("pDividends").textContent = fmt(p.totalDividendsReceived || 0) + " บาท";
+    pReturnEl.textContent = (p.totalReturnPercent >= 0 ? "📈 +" : "📉 ") + p.totalReturnPercent.toFixed(2) + "%";
+    document.getElementById("pDividends").textContent = "🎁 ปันผล " + fmt(p.totalDividendsReceived || 0);
+    document.getElementById("pCashTag").textContent = "฿ เงินสด " + fmt(p.cash);
 
     var list = document.getElementById("holdingsList");
     list.innerHTML = "";
     if (!p.holdings || p.holdings.length === 0) {
-      list.innerHTML = '<div class="empty-state">ยังไม่มีหุ้นในพอร์ต<br>ลองไปที่แท็บ "ตลาด" เพื่อเริ่มซื้อหุ้นตัวแรก</div>';
+      list.innerHTML = '<div class="empty-state"><span class="big">🌱</span>ยังไม่มีหุ้นในพอร์ต<br>ไปที่แท็บ "ตลาด" เพื่อเริ่มซื้อหุ้นตัวแรก</div>';
       return;
     }
     p.holdings.forEach(function (h) {
+      var s = STOCKS[h.ticker] || {};
       var row = document.createElement("div");
       row.className = "holding-row";
-      row.innerHTML =
-        '<div class="l"><div class="t">' + h.ticker + '</div><div class="q">' + h.qty + ' หุ้น · ต้นทุนเฉลี่ย ' + fmt2(h.avgCost) + '</div></div>' +
-        '<div class="r"><div class="v">' + fmt(h.value) + '</div><div class="pl ' + (h.plPercent >= 0 ? "up" : "down") + '">' + (h.plPercent >= 0 ? "+" : "") + h.plPercent.toFixed(2) + '%</div></div>';
+      var plBaht = (h.currentPrice - h.avgCost) * h.qty;
+      row.innerHTML = tokenHtml(h.ticker, s.sector) +
+        '<div class="l"><div class="t">' + esc(h.ticker) + '</div><div class="q">' + h.qty.toLocaleString("th-TH") + ' หุ้น · ทุน ' + fmt2(h.avgCost) + ' → ' + fmt2(h.currentPrice) + '</div></div>' +
+        '<div class="r"><div class="v">' + fmt(h.value) + '</div><div class="pl ' + (h.plPercent >= 0 ? "up" : "down") + '">' + (plBaht >= 0 ? "+" : "") + fmt(plBaht) + ' (' + (h.plPercent >= 0 ? "+" : "") + h.plPercent.toFixed(2) + '%)</div></div>';
+      if (STOCKS[h.ticker]) row.addEventListener("click", function () { openDetail(h.ticker); });
       list.appendChild(row);
     });
   }

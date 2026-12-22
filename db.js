@@ -136,7 +136,9 @@ async function init() {
     "ALTER TABLE stocks ADD COLUMN chart_json TEXT",
     "ALTER TABLE stocks ADD COLUMN prev_close REAL",
     "ALTER TABLE stocks ADD COLUMN profile_json TEXT",
-    "ALTER TABLE stocks ADD COLUMN financials_json TEXT"
+    "ALTER TABLE stocks ADD COLUMN financials_json TEXT",
+    // สถิติสรุปของหุ้น (ใช้กับภาพรวมตลาด/สุขภาพหุ้น/วิเคราะห์พอร์ต)
+    "ALTER TABLE stocks ADD COLUMN stats_json TEXT"
   ];
   for (const sql of migrations) {
     try {
